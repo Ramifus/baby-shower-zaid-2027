@@ -7,7 +7,7 @@
 export const bebe = "Zaid";
 
 export const mama = "Eliana Marzana";
-export const papa = "Israel Guzman";
+export const papa = "Israel Guzmán";
 
 // Cuándo es. El día de la semana no se escribe: sale solo de la fecha, así
 // nunca queda un "miércoles" que en realidad cae jueves. La hora va de 0 a 23.
