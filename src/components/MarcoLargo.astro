@@ -1,0 +1,57 @@
+---
+// src/components/MarcoLargo.astro
+// El marco de toda la invitación: fondo a cuadros y arco blanco con borde
+// celeste. Envuelve las secciones y se estira solo: cada sección que se suma
+// adentro lo alarga, y el arco recién se cierra después de la última.
+//
+// Las secciones van con fondo transparente. Las medidas salen de --ancho y no
+// de cqw a propósito: un contenedor cqw acá arriba atraparía a los elementos
+// fijos de adentro, como el botón de música.
+---
+
+<div id="marco-largo">
+  <div id="ml-arco" aria-hidden="true"></div>
+  <div id="ml-contenido"><slot /></div>
+</div>
+
+<style>
+  #marco-largo {
+    --ancho: min(100vw, 480px);
+    position: relative;
+    width: 100%;
+    /* los mismos cuadros y en la misma posición que en la portada: al abrir
+       el sobre el fondo no salta */
+    background-image: url("/imagenes/fondoceleste.webp"),
+      linear-gradient(#ffffff, #ffffff);
+    background-size:
+      calc(var(--ancho) * 1.098) calc(var(--ancho) * 2.318),
+      auto;
+    background-position:
+      calc(50% + var(--ancho) * 0.122) calc(var(--ancho) * 0.033),
+      0 0;
+    background-repeat: repeat;
+  }
+
+  #ml-arco {
+    position: absolute;
+    z-index: 0;
+    top: calc(var(--ancho) * 0.084);
+    bottom: calc(var(--ancho) * 0.073);
+    left: 50%;
+    width: calc(var(--ancho) * 0.846);
+    margin-left: calc(var(--ancho) * -0.423);
+    border: calc(var(--ancho) * 0.006) solid #7b9bb4;
+    border-radius: calc(var(--ancho) * 0.423) calc(var(--ancho) * 0.423) 0 0 /
+      calc(var(--ancho) * 0.46) calc(var(--ancho) * 0.46) 0 0;
+    /* el blanco va como imagen: el modo oscuro forzado oscurece colores,
+       pero respeta las imágenes */
+    background-image: linear-gradient(#fefefc, #fefefc);
+  }
+
+  #ml-contenido {
+    position: relative;
+    z-index: 1;
+    /* aire entre la última sección y el cierre del arco */
+    padding-bottom: calc(var(--ancho) * 0.15);
+  }
+</style>

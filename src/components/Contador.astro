@@ -1,0 +1,156 @@
+---
+// src/components/Contador.astro
+// Cuenta regresiva: el título en dos renglones y los números separados por dos
+// puntos, directo sobre el blanco del marco.
+// Cuenta hasta la fecha de lib/evento.ts, la misma que muestra Fecha.astro.
+const casillas = [
+  { id: "dias", nombre: "Días" },
+  { id: "horas", nombre: "Horas" },
+  { id: "minutos", nombre: "Minutos" },
+  { id: "segundos", nombre: "Segundos" },
+];
+---
+
+<section id="contador-section">
+  <div id="cd-wrap">
+    <p id="cd-cuenta" class="trazo font-amoresa">Cuenta</p>
+    <p id="cd-regresiva" class="font-gilda">REGRESIVA</p>
+
+    <div id="cd-numeros">
+      {
+        casillas.map(({ id, nombre }, i) => (
+          <Fragment>
+            {i > 0 && <span class="cd-sep font-gilda">:</span>}
+            <div class="cd-box">
+              <p id={id} class="cd-num font-gilda">00</p>
+              <p class="cd-lbl font-merriweather">{nombre}</p>
+            </div>
+          </Fragment>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  #contador-section {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    /* deja ver el marco largo que está detrás */
+    background: transparent;
+  }
+
+  /* ═══════ LIENZO ═══════ */
+  #cd-wrap {
+    display: flow-root;
+    width: min(100vw, 480px);
+    container-type: inline-size;
+    text-align: center;
+  }
+
+  #cd-wrap p {
+    line-height: 1;
+    font-weight: 400;
+  }
+
+  /* ── Título ── */
+  #cd-cuenta {
+    width: fit-content;
+    /* la C sube por encima del renglón: sin este aire se corta arriba */
+    margin-top: calc(6cqw - 0.6em);
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 8.35cqw;
+    color: #7f8352;
+  }
+
+  #cd-regresiva {
+    margin: 1.6cqw 0 0;
+    font-size: 6.7cqw;
+    color: #6f98b8;
+  }
+
+  /* ── Números ── */
+  #cd-numeros {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    margin: 6cqw 0 14cqw;
+    color: #6f98b8;
+  }
+
+  /* ancho fijo: si no, todo se corre cada vez que cambia un segundo */
+  .cd-box {
+    width: 16.5cqw;
+  }
+
+  .cd-num {
+    margin: 0;
+    font-size: 8.4cqw;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .cd-lbl {
+    margin: 1.8cqw 0 0;
+    font-size: 3cqw;
+    color: #3b2a22;
+  }
+
+  .cd-sep {
+    width: 2.4cqw;
+    font-size: 7.4cqw;
+    line-height: 8cqw;
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { DURACION, suave, alAbrirInvitacion, escribir } from "../lib/animaciones";
+  import { fecha } from "../lib/evento";
+  gsap.registerPlugin(ScrollTrigger);
+
+  // ── Entrada: todo junto, al mismo ritmo que las demás secciones ──
+  const tl = gsap.timeline({ paused: true });
+  escribir(tl, "#cd-cuenta");
+  tl.from("#cd-regresiva", { ...suave, y: 18 }, 0)
+    .from(".cd-box", { ...suave, y: 24 }, 0)
+    .from(".cd-sep", { opacity: 0, duration: DURACION, ease: "sine.in" }, 0);
+
+  alAbrirInvitacion(() => {
+    ScrollTrigger.create({
+      trigger: "#cd-wrap",
+      start: "top 84%",
+      once: true,
+      onEnter: () => tl.play(),
+    });
+  });
+
+  // ── Cuenta regresiva ──
+  const llegada = new Date(
+    fecha.anio,
+    fecha.mes - 1,
+    fecha.dia,
+    fecha.hora,
+    fecha.minuto,
+  ).getTime();
+
+  const poner = (id: string, valor: number) => {
+    document.getElementById(id)!.textContent = String(valor).padStart(2, "0");
+  };
+
+  // pasada la fecha se queda en cero
+  const actualizar = () => {
+    const falta = Math.max(0, Math.floor((llegada - Date.now()) / 1000));
+    poner("dias", Math.floor(falta / 86400));
+    poner("horas", Math.floor((falta % 86400) / 3600));
+    poner("minutos", Math.floor((falta % 3600) / 60));
+    poner("segundos", falta % 60);
+  };
+
+  actualizar();
+  setInterval(actualizar, 1000);
+</script>

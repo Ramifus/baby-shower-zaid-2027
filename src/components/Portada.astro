@@ -1,0 +1,783 @@
+---
+// src/components/Portada.astro
+// Portada Baby Shower — conejito celeste sobre fondo a cuadros
+// El diseño vive dentro de #marco, un lienzo de 9:16. Todo se mide en cqw
+// (1cqw = 1% del ancho del marco), así se ve igual en celular, laptop y PC:
+// solo cambia la escala, nunca la composición.
+//
+// En celulares más altos que 9:16 sobra lugar hacia abajo. Ese sobrante es
+// --sobra, y cada bloque baja una fracción suya para que el aire se
+// reparta y no quede todo junto. En 9:16 vale 0 y la portada queda como en el
+// diseño original.
+//
+// Orden vertical: cinta · se viene el · BABY SHOWER · nombre · sobre · pie
+
+import { bebe } from "../lib/evento";
+
+// Estrellitas que salen del sello al abrir: hacia dónde (grados), hasta dónde
+// (en anchos del lienzo), tamaño (en % del lienzo) y color
+const estrellas = [
+    { giro: -90, lejos: 0.52, tam: 7, color: "#e7bd62" },
+    { giro: -58, lejos: 0.4, tam: 4.4, color: "#8fb0d2" },
+    { giro: -28, lejos: 0.5, tam: 6, color: "#f0cf86" },
+    { giro: 4, lejos: 0.36, tam: 4, color: "#8fb0d2" },
+    { giro: 34, lejos: 0.46, tam: 5.4, color: "#e7bd62" },
+    { giro: 68, lejos: 0.34, tam: 3.8, color: "#f0cf86" },
+    { giro: 108, lejos: 0.42, tam: 5, color: "#8fb0d2" },
+    { giro: 146, lejos: 0.48, tam: 6.4, color: "#f0cf86" },
+    { giro: 178, lejos: 0.35, tam: 4, color: "#e7bd62" },
+    { giro: 208, lejos: 0.5, tam: 5.6, color: "#8fb0d2" },
+    { giro: 240, lejos: 0.4, tam: 4.6, color: "#e7bd62" },
+];
+---
+
+<!-- El fondo y las letras se piden de entrada, sin esperar al CSS -->
+<link rel="preload" href="/imagenes/fondoceleste.webp" as="image" type="image/webp" />
+<link rel="preload" href="/fonts/amoresa.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/gilda-display.woff2" as="font" type="font/woff2" crossorigin />
+
+<section id="portada-section">
+    <!-- ═══════════ LIENZO DE PROPORCIÓN FIJA ═══════════ -->
+    <div id="marco">
+        <!-- ── Arco blanco con borde celeste ── -->
+        <div id="arco"></div>
+
+        <!-- ── Cinta, atada en la punta del arco ── -->
+        <img id="cinta" src="/imagenes/cinta.webp" width="420" height="514" alt="" />
+
+        <!-- ── Título ── -->
+        <div id="logo">
+            <p id="titulo-previa" class="font-amoresa">Se viene el</p>
+            <p id="titulo-baby" class="font-gilda">
+                {[..."BABY"].map((letra, i) => <span class="letra" style={`--i:${i}`}>{letra}</span>)}
+            </p>
+            <p id="titulo-shower" class="font-gilda">SHOWER</p>
+        </div>
+
+        <!-- ── Nombre del bebé ── -->
+        <p id="nombre-bebe" class="font-amoresa">{bebe}</p>
+
+        <!-- ── Destellos a los dos costados del nombre ── -->
+        {
+            ["destello-izq", "destello-der"].map((id) => (
+                <svg id={id} class="destello" viewBox="0 0 60 70" aria-hidden="true">
+                    <g stroke="#8aa6bd" stroke-width="1.8" stroke-linecap="round">
+                        <path d="M18 27 V61 M1 44 H35" />
+                        <path d="M9 35 L27 53 M27 35 L9 53" stroke-width="1.3" />
+                    </g>
+                    <circle cx="41" cy="6" r="3" fill="#a3b9ca" />
+                    <circle cx="56" cy="62" r="3.6" fill="#8aa6bd" />
+                </svg>
+            ))
+        }
+
+        <!-- ── Sobre (clic para abrir) ── -->
+        <div id="sobre-bloque">
+            <div
+                id="sobre-container"
+                role="button"
+                tabindex="0"
+                aria-label="Abrir invitación"
+            >
+                <img src="/imagenes/sobre.webp" width="982" height="612" fetchpriority="high" alt="" />
+
+                <!-- flechita blanca con los rayitos del clic -->
+                <svg id="cursor-clic" viewBox="0 0 64 78" aria-hidden="true">
+                    <g stroke="#ffffff" stroke-width="3.6" stroke-linecap="round">
+                        <path d="M3 25 L12 25.5 M8 9 L15 15.5 M23 2 L23.5 11 M39 6 L33.5 13.5 M8 40 L14 35" />
+                    </g>
+                    <path
+                        d="M21 22 L62 51 L45 54 L55 72 L46 77 L36 59 L24 70 Z"
+                        fill="#ffffff"></path>
+                </svg>
+
+                <p id="instruccion" class="font-merriweather">
+                    DALE CLIC PARA VER LA INVITACIÓN
+                </p>
+            </div>
+        </div>
+
+        <!-- ── Pie: conejito y cubos ── -->
+        <img id="conejo" src="/imagenes/conejo.webp" width="440" height="913" alt="" />
+        <img id="cubo" src="/imagenes/cubo.webp" width="560" height="293" alt="" />
+    </div>
+</section>
+
+<!-- ═══════════ LUZ AL ABRIR ═══════════
+     Nace en el sello, ilumina la pantalla y se apaga sobre la invitación.
+     Va afuera de la portada porque tiene que seguir cuando ella ya no está. -->
+<div id="luz" aria-hidden="true">
+    <div id="luz-velo"></div>
+    <div id="luz-foco">
+        <div id="luz-brillo"></div>
+        {
+            estrellas.map(({ giro, lejos, tam, color }) => (
+                <svg
+                    class="luz-estrella"
+                    viewBox="0 0 24 24"
+                    data-giro={giro}
+                    data-lejos={lejos}
+                    data-tam={tam}
+                >
+                    <path
+                        fill={color}
+                        d="M12 0C12.7 8.2 15.8 11.3 24 12 15.8 12.7 12.7 15.8 12 24 11.3 15.8 8.2 12.7 0 12 8.2 11.3 11.3 8.2 12 0Z"
+                    />
+                </svg>
+            ))
+        }
+    </div>
+</div>
+
+<!-- Da la largada de la entrada. Va suelto y sin depender de nada: ni de GSAP
+     ni de los scripts de las otras secciones, que pueden tardar segundos.
+     Espera solo al sobre y a las letras, y nunca más de 1,2 s. El conejito y
+     los cubos pesan más: no frenan al resto, cada uno hace su entrada cuando
+     termina de cargar (clase "lista"). -->
+<script is:inline>
+    (function () {
+        var nada = function () {};
+        var marco = document.getElementById("marco");
+        var cargar = function (img) {
+            return img.decode().catch(nada);
+        };
+        var tope = new Promise(function (ok) {
+            setTimeout(ok, 1200);
+        });
+
+        var largada = Promise.race([
+            Promise.all([
+                cargar(marco.querySelector("#sobre-container img")),
+                document.fonts.load('1em "Amoresa"').catch(nada),
+                document.fonts.load('1em "Gilda Display"').catch(nada),
+            ]),
+            tope,
+        ]).then(function () {
+            marco.classList.add("entra");
+        });
+
+        var sueltas = ["conejo", "cubo"].map(function (id) {
+            var img = document.getElementById(id);
+            return cargar(img).then(function () {
+                img.classList.add("lista");
+            });
+        });
+
+        // cuando esto se cumple ya arrancaron todas las piezas
+        window.portadaEntro = Promise.all([largada].concat(sueltas));
+    })();
+</script>
+
+<style is:global>
+    /* Bloquea el scroll mientras la portada está visible */
+    body.portada-activa {
+        overflow: hidden !important;
+        height: 100vh;
+    }
+</style>
+
+<style>
+    #portada-section {
+        /* ancho del lienzo: lo usan el marco y los cuadros del fondo, para
+           que el dibujo quede siempre alineado con el arco */
+        --ancho: min(100vw, 480px, calc(100vh * 9 / 16));
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        /* fondoceleste.webp está recortada en 9 x 19 cuadros enteros: se
+           repite sin que se note la unión y en PC cubre los costados */
+        background-image: url("/imagenes/fondoceleste.webp"),
+            linear-gradient(#ffffff, #ffffff);
+        background-size:
+            calc(var(--ancho) * 1.098) calc(var(--ancho) * 2.318),
+            auto;
+        background-position:
+            calc(50vw - var(--ancho) / 2 + var(--ancho) * 0.073)
+                calc(var(--ancho) * 0.033),
+            0 0;
+        background-repeat: repeat;
+    }
+
+    @supports (height: 100svh) {
+        #portada-section {
+            --ancho: min(100vw, 480px, calc(100svh * 9 / 16));
+        }
+    }
+
+    /* ═══════════ LIENZO (ancho fijo tipo celular, alto completo) ═══════════ */
+    #marco {
+        /* lo que sobra de alto respecto de 9:16 */
+        --sobra: max(0px, 100cqh - 177.78cqw);
+        position: relative;
+        width: var(--ancho);
+        height: 100vh;
+        height: 100svh;
+        container-type: size;
+    }
+
+    /* El marco (cuadros, arco y cinta) está quieto y a la vista desde el
+       principio. Lo demás espera oculto a que el script de largada le ponga
+       la clase "entra" al lienzo. */
+    #marco:not(.entra) > :not(#arco, #cinta),
+    #conejo:not(.lista),
+    #cubo:not(.lista) {
+        visibility: hidden;
+    }
+
+    /* ═══════════ ENTRADA ═══════════
+       Todo arranca junto y se acomoda despacio, menos el marco. --ritmo manda sobre la
+       velocidad: más alto, más lento. Cada @keyframes dice solo de dónde
+       viene la pieza; el destino es su lugar en el diseño. */
+    #marco.entra {
+        --ritmo: 2.2s;
+        --suave: cubic-bezier(0.39, 0.575, 0.565, 1);
+    }
+
+    .entra #titulo-previa,
+    .entra #titulo-shower {
+        animation: entra-texto var(--ritmo) var(--suave) backwards;
+    }
+    .entra .letra {
+        animation: entra-texto calc(var(--ritmo) * 0.85) var(--suave)
+            calc(var(--i) * 0.1s) backwards;
+    }
+    .entra #nombre-bebe {
+        animation: entra-nombre var(--ritmo) cubic-bezier(0.445, 0.05, 0.55, 0.95)
+            backwards;
+    }
+    .entra .destello {
+        animation: entra-destello var(--ritmo) var(--suave) backwards;
+    }
+    .entra #sobre-bloque {
+        animation: entra-sobre var(--ritmo) var(--suave) backwards;
+    }
+    .entra #conejo.lista {
+        animation: entra-conejo var(--ritmo) var(--suave) backwards;
+    }
+    .entra #cubo.lista {
+        animation: entra-cubo var(--ritmo) var(--suave) backwards;
+    }
+    .entra #cursor-clic {
+        animation: entra-cursor calc(var(--ritmo) * 0.3) var(--suave)
+            calc(var(--ritmo) * 0.7) backwards;
+    }
+
+    @keyframes entra-texto {
+        from { opacity: 0; transform: translateY(30px); }
+    }
+    /* el nombre se descubre de izquierda a derecha, como si se escribiera */
+    @keyframes entra-nombre {
+        from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+    }
+    @keyframes entra-destello {
+        from { opacity: 0; transform: scale(0.2) rotate(-60deg); }
+    }
+    @keyframes entra-sobre {
+        from { opacity: 0; transform: translateY(64px) scale(0.94); }
+    }
+    @keyframes entra-conejo {
+        from { opacity: 0; transform: translate(-56px, 24px); }
+    }
+    @keyframes entra-cubo {
+        from { opacity: 0; transform: translate(56px, 24px); }
+    }
+    @keyframes entra-cursor {
+        from { opacity: 0; transform: translate(12px, 12px); }
+    }
+
+    #marco img {
+        display: block;
+        user-select: none;
+        -webkit-user-drag: none;
+    }
+
+    #marco p {
+        margin: 0;
+        line-height: 1;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    /* ── Arco ── */
+    #arco {
+        position: absolute;
+        top: calc(13.2cqw + var(--sobra) * 0.12);
+        bottom: 7.3cqw;
+        left: 7.7cqw;
+        right: 7.7cqw;
+        border: 1cqw solid #7b9bb4;
+        border-radius: 42cqw 42cqw 0 0 / 53cqw 53cqw 0 0;
+        /* el blanco va como imagen: el modo oscuro forzado oscurece colores,
+           pero respeta las imágenes */
+        background-image: linear-gradient(#fefefc, #fefefc);
+        z-index: 1;
+    }
+
+    /* ── Cinta ── */
+    #cinta {
+        position: absolute;
+        top: calc(5.2cqw + var(--sobra) * 0.12);
+        /* el nudo no está justo al medio de la imagen: se corre para que
+           caiga sobre la punta del arco */
+        left: 37.8cqw;
+        width: 23.4cqw;
+        height: auto;
+        z-index: 3;
+        pointer-events: none;
+    }
+
+    /* ── Título ── */
+    #logo {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        pointer-events: none;
+    }
+
+    #logo p,
+    #nombre-bebe {
+        position: absolute;
+        left: 0;
+        right: 0;
+    }
+
+    #titulo-previa {
+        top: calc(34.5cqw + var(--sobra) * 0.2);
+        font-size: 6.15cqw;
+        color: #7f8352;
+    }
+
+    #titulo-baby {
+        top: calc(42.2cqw + var(--sobra) * 0.24);
+        font-size: 25.6cqw;
+        letter-spacing: 0.045em;
+        /* el espaciado queda colgando después de la última letra y corre la
+           palabra a la izquierda: se compensa con el mismo valor */
+        padding-left: 0.045em;
+        color: #7f9fb9;
+    }
+
+    .letra {
+        display: inline-block;
+    }
+
+    /* sueltas, la B y la A pierden el ajuste que trae la tipografía */
+    .letra:nth-child(2) {
+        margin-left: -0.02em;
+    }
+
+    #titulo-shower {
+        top: calc(67.4cqw + var(--sobra) * 0.28);
+        font-size: 10.4cqw;
+        letter-spacing: -0.04em;
+        color: #7f8352;
+    }
+
+    /* ── Nombre del bebé ── */
+    #nombre-bebe {
+        top: calc(80.6cqw + var(--sobra) * 0.42);
+        /* aire para los rulos de la letra: la máscara de la entrada recorta
+           al borde de la caja */
+        padding: 8cqw 0;
+        /* el rulo de la E pesa a la izquierda: se corre apenas para que el
+           nombre se vea centrado */
+        left: -1.6cqw;
+        font-size: 16.25cqw;
+        color: #7f9cc1;
+        z-index: 4;
+        pointer-events: none;
+    }
+
+    /* La máscara es más ancha que el nombre: mitad izquierda lo muestra,
+       mitad derecha lo tapa. La entrada la corre de una punta a la otra. */
+    #nombre-bebe {
+        -webkit-mask: linear-gradient(90deg, #000 45%, transparent 54%) 0 0 / 220%
+            100% no-repeat;
+        mask: linear-gradient(90deg, #000 45%, transparent 54%) 0 0 / 220% 100%
+            no-repeat;
+    }
+
+    /* ── Destellos ── */
+    .destello {
+        position: absolute;
+        top: calc(92.9cqw + var(--sobra) * 0.42);
+        width: 5.6cqw;
+        height: auto;
+        overflow: visible;
+        z-index: 4;
+        pointer-events: none;
+    }
+
+    #destello-izq {
+        left: 10.7cqw;
+    }
+
+    #destello-der {
+        left: 83.6cqw;
+    }
+
+    /* ── Sobre ── */
+    #sobre-bloque {
+        position: absolute;
+        top: calc(113.6cqw + var(--sobra) * 0.62);
+        left: 15.15cqw;
+        width: 69.7cqw;
+        z-index: 5;
+    }
+
+    #sobre-container {
+        position: relative;
+        cursor: pointer;
+        outline: none;
+    }
+
+    #sobre-container:focus-visible {
+        outline: 0.6cqw solid #7b9bb4;
+        outline-offset: 1cqw;
+    }
+
+    #sobre-container img {
+        width: 100%;
+        height: auto;
+    }
+
+    #cursor-clic {
+        position: absolute;
+        top: 62%;
+        left: 65%;
+        width: 8.4%;
+        height: auto;
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    #instruccion {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 87.5%;
+        font-size: 2.85cqw;
+        font-weight: 700;
+        font-style: italic;
+        color: #ffffff;
+    }
+
+    /* ── Pie: los dos se apoyan en el borde de abajo y quedan apenas
+       cortados, como en el diseño ── */
+    #conejo {
+        position: absolute;
+        left: 0.2cqw;
+        bottom: -3.9cqw;
+        width: 21.4cqw;
+        height: auto;
+        z-index: 6;
+        pointer-events: none;
+    }
+
+    #cubo {
+        position: absolute;
+        right: 0.4cqw;
+        bottom: -1cqw;
+        width: 30.4cqw;
+        height: auto;
+        z-index: 6;
+        pointer-events: none;
+    }
+
+    /* ═══════════ LUZ AL ABRIR ═══════════ */
+    #luz {
+        position: fixed;
+        inset: 0;
+        z-index: 10001;
+        overflow: hidden;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    /* los blancos van como imagen: el modo oscuro forzado oscurece colores,
+       pero respeta las imágenes */
+    #luz-velo {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        background-image: linear-gradient(#fffdf7, #fffdf7);
+    }
+
+    /* un punto sin tamaño, justo en el centro del sello */
+    #luz-foco {
+        position: absolute;
+        width: 0;
+        height: 0;
+    }
+
+    #luz-brillo {
+        position: absolute;
+        left: -200px;
+        top: -200px;
+        width: 400px;
+        height: 400px;
+        opacity: 0;
+        /* se agranda sin volver a dibujarse: es un degradé, no pierde nada */
+        will-change: transform, opacity;
+        background-image: radial-gradient(
+            circle closest-side,
+            #fffefa 0%,
+            rgba(255, 252, 240, 0.96) 28%,
+            rgba(255, 247, 222, 0.66) 52%,
+            rgba(255, 243, 208, 0.24) 76%,
+            rgba(255, 243, 208, 0) 100%
+        );
+    }
+
+    .luz-estrella {
+        position: absolute;
+        opacity: 0;
+        will-change: transform, opacity;
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+
+    if (typeof window !== "undefined") {
+        // Corre apenas llega este script (a esa altura el HTML ya está), sin
+        // esperar a los de las demás secciones: así la entrada arranca antes
+        const arrancar = () => {
+            document.body.classList.add("portada-activa");
+
+            const marco = document.getElementById("marco")!;
+            const nombreBebe = document.getElementById("nombre-bebe")!;
+            const sobreContainer = document.getElementById("sobre-container");
+            let abierta = false;
+
+            let enReposo = false;
+
+            // El latido del sobre: se pausa mientras el mouse está encima
+            const latido = gsap.to("#sobre-container", {
+                scale: 1.035,
+                duration: 2.2,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut",
+                paused: true,
+            });
+
+            // ── Reposo ──────────────────────────────────────────────
+            // Movimientos mínimos y lentos, para que la portada respire
+            const reposo = () => {
+                const vaiven = { repeat: -1, yoyo: true, ease: "sine.inOut" };
+                enReposo = true;
+
+                // el nombre ya está entero: la máscara sobra
+                nombreBebe.style.setProperty("-webkit-mask", "none");
+                nombreBebe.style.setProperty("mask", "none");
+
+                if (!sobreContainer?.matches(":hover")) latido.play();
+                // La flechita hace el gesto de tocar
+                gsap.to("#cursor-clic", { ...vaiven, scale: 0.86, duration: 0.8 });
+                // Los destellos titilan, cada uno a su ritmo
+                gsap.utils.toArray<SVGElement>(".destello").forEach((d, i) => {
+                    gsap.to(d, {
+                        ...vaiven,
+                        opacity: 0.35,
+                        duration: 1.5 + i * 0.4,
+                    });
+                });
+                gsap.to("#conejo", {
+                    ...vaiven,
+                    rotation: 1.3,
+                    transformOrigin: "50% 100%",
+                    duration: 2.8,
+                });
+            };
+
+            // La entrada es CSS (ver "ENTRADA" en los estilos) y corre aunque
+            // este script llegue tarde. GSAP toma la posta cuando termina.
+            (window as any).portadaEntro
+                .then(() =>
+                    Promise.all(
+                        marco
+                            .getAnimations({ subtree: true })
+                            .map((a) => a.finished),
+                    ),
+                )
+                .then(() => {
+                    if (!abierta) reposo();
+                })
+                .catch(() => {});
+
+            // ── Hover sobre ─────────────────────────────────────────
+            sobreContainer?.addEventListener("mouseenter", () => {
+                if (abierta) return;
+                latido.pause();
+                gsap.to("#sobre-container", {
+                    y: -8,
+                    scale: 1.06,
+                    duration: 0.5,
+                    ease: "power2.out",
+                    overwrite: "auto",
+                });
+            });
+            sobreContainer?.addEventListener("mouseleave", () => {
+                if (abierta) return;
+                gsap.to("#sobre-container", {
+                    y: 0,
+                    scale: 1,
+                    duration: 0.5,
+                    ease: "power2.out",
+                    overwrite: "auto",
+                    onComplete: () => {
+                        if (!abierta && enReposo) latido.restart();
+                    },
+                });
+            });
+
+            // ── Click ───────────────────────────────────────────────
+            const portadaSection = document.getElementById("portada-section");
+
+            const abrirInvitacion = () => {
+                // un doble toque no tiene que arrancar la música dos veces
+                if (abierta) return;
+                abierta = true;
+
+                // Si tocan antes de que termine la entrada, cada pieza se
+                // queda donde está y la salida sigue desde ahí
+                marco.getAnimations({ subtree: true }).forEach((a) => {
+                    a.commitStyles();
+                    a.cancel();
+                });
+                gsap.killTweensOf([
+                    "#logo",
+                    "#nombre-bebe",
+                    ".destello",
+                    "#sobre-container",
+                    "#cursor-clic",
+                    "#conejo",
+                    "#cubo",
+                ]);
+
+                const audio = new Audio("/musica/melo.mp3");
+                audio.loop = true;
+                audio.volume = 0.5;
+                audio.play().catch(() => {});
+
+                (window as any).audioGlobal = audio;
+                (window as any).estaReproduciendoGlobal = true;
+                window.dispatchEvent(new CustomEvent("musica-iniciada"));
+
+                // ── La luz ──────────────────────────────────────────
+                // Sale del sello, que está en el medio del sobre y al 60% de
+                // su alto, y crece hasta tapar la esquina más lejana
+                const luz = document.getElementById("luz")!;
+                const sobre = sobreContainer!
+                    .querySelector("img")!
+                    .getBoundingClientRect();
+                const x = sobre.left + sobre.width * 0.5;
+                const y = sobre.top + sobre.height * 0.6;
+                const lienzo = marco.offsetWidth;
+                const lejos = Math.hypot(
+                    Math.max(x, innerWidth - x),
+                    Math.max(y, innerHeight - y),
+                );
+
+                gsap.set(luz, { visibility: "visible" });
+                gsap.set("#luz-foco", { left: x, top: y });
+
+                const tl = gsap.timeline();
+                tl.to("#cursor-clic", { opacity: 0, duration: 0.25 }, 0)
+                    .to(
+                        "#sobre-container",
+                        { scale: 1.07, y: 0, duration: 1.1, ease: "sine.inOut" },
+                        0,
+                    )
+                    // el sello se enciende y la luz se abre
+                    .to(
+                        "#luz-brillo",
+                        { opacity: 1, duration: 0.45, ease: "sine.out" },
+                        0,
+                    )
+                    .fromTo(
+                        "#luz-brillo",
+                        { scale: 0.12 },
+                        { scale: lejos / 110, duration: 1.3, ease: "power2.in" },
+                        0,
+                    )
+                    .to(
+                        "#luz-velo",
+                        { opacity: 1, duration: 0.7, ease: "sine.in" },
+                        0.55,
+                    )
+                    // con todo iluminado, la portada se va sin que se note
+                    .add(() => {
+                        document.body.classList.remove("portada-activa");
+                        portadaSection?.remove();
+                        window.scrollTo(0, 0);
+
+                        // Avisa al resto de secciones: recién ahora se ven,
+                        // así que recién ahora deben animar.
+                        (window as any).invitacionAbierta = true;
+                        window.dispatchEvent(
+                            new CustomEvent("invitacion-abierta"),
+                        );
+                    }, 1.25)
+                    // y la luz se apaga despacio sobre la invitación
+                    .to(
+                        ["#luz-velo", "#luz-brillo"],
+                        { opacity: 0, duration: 1.25, ease: "sine.inOut" },
+                        1.35,
+                    )
+                    .add(() => luz.remove(), 2.9);
+
+                gsap.utils
+                    .toArray<SVGElement>(".luz-estrella")
+                    .forEach((estrella, i) => {
+                        const { giro, lejos, tam } = estrella.dataset;
+                        const rumbo = (Number(giro) * Math.PI) / 180;
+                        const largo = Number(lejos) * lienzo;
+                        const lado = (Number(tam) * lienzo) / 100;
+                        const sale = 0.12 + (i % 4) * 0.09;
+
+                        gsap.set(estrella, {
+                            width: lado,
+                            height: lado,
+                            left: -lado / 2,
+                            top: -lado / 2,
+                        });
+                        tl.fromTo(
+                            estrella,
+                            { x: 0, y: 0, scale: 0.2, rotation: -40 },
+                            {
+                                x: Math.cos(rumbo) * largo,
+                                y: Math.sin(rumbo) * largo,
+                                scale: 1,
+                                rotation: 30,
+                                duration: 2,
+                                ease: "power2.out",
+                            },
+                            sale,
+                        )
+                            .to(estrella, { opacity: 1, duration: 0.4 }, sale)
+                            .to(
+                                estrella,
+                                { opacity: 0, duration: 0.9, ease: "sine.in" },
+                                sale + 1.1,
+                            );
+                    });
+            };
+
+            sobreContainer?.addEventListener("click", abrirInvitacion);
+            sobreContainer?.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    abrirInvitacion();
+                }
+            });
+        };
+
+        arrancar();
+    }
+</script>

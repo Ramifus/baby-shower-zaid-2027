@@ -1,0 +1,352 @@
+---
+// src/components/SugerenciaRegalo.astro
+// Sugerencia de regalos: el mensaje, el QR con sus dos botones y los datos de
+// la cuenta. "Ver QR" lo abre en grande sobre la invitación.
+// Los datos se cambian en lib/evento.ts.
+import Destello from "./Destello.astro";
+import { pagoQr } from "../lib/evento";
+
+// El mismo QR que mandaron, con el fondo blanco ya puesto: transparente,
+// en la galería de un celular en modo oscuro queda negro sobre negro.
+// No achicarlo ni cambiarle el color: es muy denso y deja de leerse.
+const qr = "/imagenes/qr-regalo.png";
+---
+
+<section id="regalos-section">
+  <div id="sr-wrap">
+    <!-- ═══════ TÍTULO ═══════ -->
+    <div id="sr-titulo">
+      <Destello class="sr-destello sr-destello-izq" color="#7b9bb4" />
+      <Destello class="sr-destello sr-destello-der" color="#7b9bb4" />
+      <h2>
+        <span id="sr-sugerencia" class="trazo font-amoresa">Sugerencia</span>
+        <span id="sr-regalos" class="font-gilda">DE REGALOS</span>
+      </h2>
+    </div>
+
+    <p id="sr-texto" class="font-merriweather">
+      Tu presencia es lo más importante para nosotros. En caso de que desees
+      tener un detalle con nosotros, puede ser a través de QR.
+    </p>
+
+    <!-- ═══════ QR ═══════ -->
+    <img
+      id="sr-qr"
+      src={qr}
+      width="766"
+      height="764"
+      fetchpriority="low"
+      alt="Código QR para enviar un regalo"
+    />
+
+    <div id="sr-botones" class="font-gilda">
+      <button id="sr-ver" class="sr-boton" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M1.8 12S5.5 5 12 5s10.2 7 10.2 7S18.5 19 12 19 1.8 12 1.8 12Z"
+          ></path>
+          <circle cx="12" cy="12" r="3.2"></circle>
+        </svg>
+        VER QR
+      </button>
+      <a class="sr-boton" href={qr} download="qr-baby-shower.png">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3.5v11.5M7 10.5l5 5 5-5M4 20.5h16"></path>
+        </svg>
+        DESCARGAR QR
+      </a>
+    </div>
+
+    <!-- ═══════ DATOS ═══════ -->
+    <dl id="sr-datos" class="font-merriweather">
+      {
+        pagoQr.map(({ dato, valor }) => (
+          <Fragment>
+            <dt>{dato}:</dt>
+            <dd>{valor}</dd>
+          </Fragment>
+        ))
+      }
+    </dl>
+  </div>
+
+  <!-- ═══════ QR EN GRANDE ═══════ -->
+  <dialog id="sr-grande" aria-label="Código QR en grande">
+    <img src={qr} width="766" height="764" alt="Código QR para enviar un regalo" />
+    <button id="sr-cerrar" class="font-gilda" type="button">CERRAR</button>
+  </dialog>
+</section>
+
+<style>
+  #regalos-section {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    /* deja ver el marco largo que está detrás */
+    background: transparent;
+  }
+
+  /* ═══════ LIENZO ═══════ */
+  #sr-wrap {
+    width: min(100vw, 480px);
+    container-type: inline-size;
+    text-align: center;
+    color: #3b2a22;
+  }
+
+  /* ── Título ── */
+  #sr-titulo {
+    position: relative;
+    display: flow-root;
+    margin-top: 3cqw;
+  }
+
+  #sr-titulo h2 {
+    margin: 0;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  #sr-sugerencia {
+    display: block;
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 8.35cqw;
+    line-height: 1;
+    white-space: nowrap;
+    color: #7f8352;
+  }
+
+  #sr-regalos {
+    display: block;
+    margin-top: 1.6cqw;
+    font-size: 6.7cqw;
+    line-height: 1;
+    color: #6f98b8;
+  }
+
+  .sr-destello {
+    position: absolute;
+    top: 2cqw;
+    width: 9.2cqw;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .sr-destello-izq {
+    left: 12cqw;
+  }
+
+  .sr-destello-der {
+    left: 80cqw;
+  }
+
+  /* ── Mensaje ── */
+  #sr-texto {
+    max-width: 76cqw;
+    margin: 6cqw auto 0;
+    font-size: 4.2cqw;
+    line-height: 7.2cqw;
+    text-wrap: balance;
+  }
+
+  /* ── QR ── */
+  #sr-qr {
+    display: block;
+    box-sizing: border-box;
+    width: 62cqw;
+    height: auto;
+    margin: 6cqw auto 0;
+    padding: 1.4cqw;
+    border: 0.45cqw solid #7b9bb4;
+    border-radius: 3cqw;
+    /* como imagen: el modo oscuro forzado oscurece colores y no imágenes */
+    background-image: linear-gradient(#ffffff, #ffffff);
+  }
+
+  /* ── Botones ── */
+  #sr-botones {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 3cqw;
+    width: 75.6cqw;
+    margin: 5cqw auto 0;
+  }
+
+  .sr-boton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.8cqw;
+    height: 11.4cqw;
+    border: 0;
+    border-radius: 2cqw;
+    color: #ffffff;
+    font-size: 3.9cqw;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    background-image: linear-gradient(#80a5cb, #7299c3);
+    box-shadow: 0 0.9cqw 2.6cqw rgba(80, 115, 155, 0.28);
+    transition: transform 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sr-boton:active {
+    transform: scale(0.96);
+  }
+
+  .sr-boton svg {
+    flex: none;
+    width: 4.6cqw;
+    height: 4.6cqw;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ── Datos ── */
+  #sr-datos {
+    display: grid;
+    grid-template-columns: max-content auto;
+    justify-content: center;
+    column-gap: 2.6cqw;
+    row-gap: 2.6cqw;
+    margin: 6.4cqw 0 14cqw;
+    font-size: 3.8cqw;
+    line-height: 5.8cqw;
+  }
+
+  #sr-datos dt {
+    text-align: right;
+    color: #5f86a8;
+  }
+
+  #sr-datos dd {
+    max-width: 42cqw;
+    margin: 0;
+    text-align: left;
+    text-wrap: balance;
+    /* para poder copiar el número de cuenta */
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  /* ═══════ QR EN GRANDE ═══════ */
+  #sr-grande {
+    margin: auto;
+    /* el navegador le pone un tope de ancho y el QR no entraba entero */
+    max-width: none;
+    max-height: none;
+    overflow: hidden;
+    padding: 14px 14px 18px;
+    border: 0;
+    border-radius: 18px;
+    background-image: linear-gradient(#ffffff, #ffffff);
+    text-align: center;
+    box-shadow: 0 18px 60px rgba(40, 60, 90, 0.35);
+  }
+
+  #sr-grande::backdrop {
+    background: rgba(60, 85, 115, 0.6);
+  }
+
+  #sr-grande[open] {
+    animation: sr-abrir 0.35s ease-out;
+  }
+
+  @keyframes sr-abrir {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+
+  #sr-grande img {
+    display: block;
+    width: min(calc(100vw - 48px), calc(100dvh - 150px), 640px);
+    max-width: none;
+    height: auto;
+  }
+
+  #sr-cerrar {
+    margin-top: 12px;
+    padding: 13px 34px;
+    border: 0;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    background-image: linear-gradient(#80a5cb, #7299c3);
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import {
+    DURACION,
+    suave,
+    vaiven,
+    alAbrirInvitacion,
+    escribir,
+  } from "../lib/animaciones";
+  gsap.registerPlugin(ScrollTrigger);
+
+  // ── Entradas: cada grupo todo junto, cuando se lo ve ──
+  // El QR queda quieto al terminar: moviéndose cuesta escanearlo
+  const arriba = gsap.timeline({ paused: true });
+  escribir(arriba, "#sr-sugerencia");
+  arriba
+    .from("#sr-regalos", { ...suave, y: 16 }, 0)
+    .from("#sr-texto", { ...suave, y: 20 }, 0)
+    .from(".sr-destello", { ...suave, scale: 0.2, rotation: -60 }, 0)
+    .add(() => {
+      gsap.utils.toArray<SVGElement>(".sr-destello").forEach((d, i) => {
+        gsap.to(d, { ...vaiven, opacity: 0.35, duration: 1.5 + i * 0.4 });
+      });
+    }, DURACION);
+
+  const abajo = gsap.timeline({ paused: true });
+  abajo
+    .from("#sr-qr", { ...suave, y: 34 }, 0)
+    .from("#sr-botones", { ...suave, y: 24 }, 0)
+    .from("#sr-datos", { ...suave, y: 18 }, 0);
+
+  alAbrirInvitacion(() => {
+    const alVer = (trigger: string, tl: gsap.core.Timeline) =>
+      ScrollTrigger.create({
+        trigger,
+        start: "top 84%",
+        once: true,
+        onEnter: () => tl.play(),
+      });
+
+    alVer("#sr-titulo", arriba);
+    alVer("#sr-qr", abajo);
+  });
+
+  // ── QR en grande ──
+  const grande = document.getElementById("sr-grande") as HTMLDialogElement;
+
+  document.getElementById("sr-ver")!.addEventListener("click", () => {
+    grande.showModal();
+    document.documentElement.style.overflow = "hidden";
+  });
+  document
+    .getElementById("sr-cerrar")!
+    .addEventListener("click", () => grande.close());
+  // tocar afuera también cierra: el velo cuenta como el propio dialog
+  grande.addEventListener("click", (e) => {
+    if (e.target === grande) grande.close();
+  });
+  grande.addEventListener("close", () => {
+    document.documentElement.style.overflow = "";
+  });
+</script>

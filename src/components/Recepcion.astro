@@ -1,0 +1,242 @@
+---
+// src/components/Recepcion.astro
+// Dónde es: el título, la dirección y el botón que abre el mapa.
+// Los datos se cambian en lib/evento.ts.
+import Destello from "./Destello.astro";
+import { recepcion } from "../lib/evento";
+---
+
+<section id="recepcion-section">
+  <div id="re-wrap">
+    <!-- ═══════ TÍTULO ═══════ -->
+    <div id="re-titulo">
+      <Destello class="re-destello re-destello-izq" color="#7f8352" />
+      <Destello class="re-destello re-destello-der" color="#7f8352" />
+      <h2 id="re-titulo-texto" class="trazo font-amoresa">Recepción</h2>
+    </div>
+
+    <img
+      id="re-mapa"
+      src="/imagenes/ubicacion.webp"
+      width="240"
+      height="317"
+      fetchpriority="low"
+      alt=""
+    />
+
+    <!-- ═══════ DIRECCIÓN ═══════ -->
+    <div id="re-datos" class="font-merriweather">
+      <p id="re-rotulo">UBICACIÓN</p>
+      <p id="re-direccion">
+        {
+          recepcion.direccion.map((renglon, i) => (
+            <Fragment>
+              {i > 0 && <br />}
+              {renglon}
+            </Fragment>
+          ))
+        }
+      </p>
+    </div>
+
+    <!-- ═══════ BOTÓN ═══════ -->
+    <!-- GSAP mueve la caja y no el botón: así el botón conserva su propio
+         efecto al tocarlo -->
+    <div id="re-accion">
+      <a
+        id="re-boton"
+        class="font-gilda"
+        href={recepcion.mapa}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg id="re-pin" viewBox="0 0 24 32" aria-hidden="true">
+          <path
+            fill="#7a3d1d"
+            fill-rule="evenodd"
+            d="M12 0.5C5.6 0.5 0.6 5.5 0.6 11.8 0.6 19.6 12 31.5 12 31.5S23.4 19.6 23.4 11.8C23.4 5.5 18.4 0.5 12 0.5ZM12 16.2A4.6 4.6 0 1 1 12 7 4.6 4.6 0 0 1 12 16.2Z"
+          ></path>
+        </svg>
+        <span>VER UBICACIÓN</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  #recepcion-section {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    /* deja ver el marco largo que está detrás */
+    background: transparent;
+  }
+
+  /* ═══════ LIENZO ═══════ */
+  #re-wrap {
+    width: min(100vw, 480px);
+    container-type: inline-size;
+    text-align: center;
+  }
+
+  /* ── Título ── */
+  #re-titulo {
+    position: relative;
+    /* encierra el margen negativo de la cursiva: los destellos se miden
+       desde el renglón del título */
+    display: flow-root;
+    margin-top: 3cqw;
+  }
+
+  #re-titulo-texto {
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 8.35cqw;
+    line-height: 1;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .re-destello {
+    position: absolute;
+    top: 0.6cqw;
+    width: 9.2cqw;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .re-destello-izq {
+    left: 13.3cqw;
+  }
+
+  .re-destello-der {
+    left: 79.7cqw;
+  }
+
+  /* ── Mapita ── (el dibujo ya viene en el celeste de la invitación) */
+  #re-mapa {
+    display: block;
+    width: 14cqw;
+    height: auto;
+    margin: 6cqw auto 0;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+
+  /* ── Dirección ── */
+  #re-datos {
+    margin-top: 5cqw;
+    color: #3b2a22;
+  }
+
+  #re-datos p {
+    margin: 0;
+  }
+
+  #re-rotulo {
+    font-size: 4.5cqw;
+    line-height: 1.2;
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  #re-datos #re-direccion {
+    margin-top: 3.4cqw;
+    font-size: 4.2cqw;
+    line-height: 7.2cqw;
+  }
+
+  /* ── Botón ── */
+  #re-accion {
+    width: 75.6cqw;
+    margin: 6.4cqw auto 14cqw;
+  }
+
+  #re-boton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4.6cqw;
+    height: 12.4cqw;
+    border-radius: 2cqw;
+    color: #ffffff;
+    font-size: 5.6cqw;
+    line-height: 1;
+    white-space: nowrap;
+    /* como imagen: el modo oscuro forzado oscurece colores y no imágenes */
+    background-image: linear-gradient(#80a5cb, #7299c3);
+    box-shadow: 0 0.9cqw 2.6cqw rgba(80, 115, 155, 0.28);
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #re-boton span {
+    text-decoration: underline;
+    text-decoration-thickness: max(1px, 0.25cqw);
+    text-underline-offset: 1.2cqw;
+  }
+
+  #re-pin {
+    flex: none;
+    width: 4.8cqw;
+    height: auto;
+    overflow: visible;
+  }
+
+  @media (hover: hover) {
+    #re-boton:hover {
+      transform: translateY(-0.4cqw);
+      box-shadow: 0 1.4cqw 3.4cqw rgba(80, 115, 155, 0.36);
+    }
+  }
+
+  #re-boton:active {
+    transform: scale(0.97);
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import {
+    DURACION,
+    suave,
+    vaiven,
+    alAbrirInvitacion,
+    escribir,
+  } from "../lib/animaciones";
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Todo junto; en reposo titilan los destellos, el mapita flota apenas y el
+  // pin del botón da saltitos
+  const tl = gsap.timeline({ paused: true });
+  escribir(tl, "#re-titulo-texto");
+  tl.from(".re-destello", { ...suave, scale: 0.2, rotation: -60 }, 0)
+    // el mapita baja, como un pin que se clava
+    .from("#re-mapa", { ...suave, y: -26, scale: 0.8 }, 0)
+    .from("#re-datos p", { ...suave, y: 20 }, 0)
+    .from("#re-accion", { ...suave, y: 28, scale: 0.94 }, 0)
+    .add(() => {
+      gsap.utils.toArray<SVGElement>(".re-destello").forEach((d, i) => {
+        gsap.to(d, { ...vaiven, opacity: 0.35, duration: 1.5 + i * 0.4 });
+      });
+      gsap.to("#re-mapa", { ...vaiven, y: -5, duration: 1.8 });
+      gsap.to("#re-pin", { ...vaiven, y: -4, duration: 0.9 });
+    }, DURACION);
+
+  alAbrirInvitacion(() => {
+    ScrollTrigger.create({
+      trigger: "#re-wrap",
+      start: "top 84%",
+      once: true,
+      onEnter: () => tl.play(),
+    });
+  });
+</script>

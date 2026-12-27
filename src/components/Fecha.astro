@@ -1,0 +1,173 @@
+---
+// src/components/Fecha.astro
+// La fecha: el mes en arco arriba, el día en grande al centro y, a los
+// costados, el día de la semana y la hora entre dos líneas finas.
+// Los datos se cambian en lib/evento.ts.
+import { fecha } from "../lib/evento";
+
+const cuando = new Date(Date.UTC(fecha.anio, fecha.mes - 1, fecha.dia));
+const nombre = (parte: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("es", { ...parte, timeZone: "UTC" })
+    .format(cuando)
+    .toUpperCase();
+
+const mes = nombre({ month: "long" });
+const diaSemana = nombre({ weekday: "long" });
+const dia = String(fecha.dia).padStart(2, "0");
+const hora = `${fecha.hora % 12 || 12}:${String(fecha.minuto).padStart(2, "0")} ${fecha.hora < 12 ? "A.M." : "P.M."}`;
+---
+
+<section id="fecha-section">
+  <div id="fe-wrap" class="font-merriweather">
+    <!-- El mes va sobre una curva. El dibujo mide 60 de ancho y ocupa 60cqw:
+         adentro, 1 es 1cqw -->
+    <svg id="fe-mes" viewBox="0 0 60 9" role="img" aria-label={mes}>
+      <path id="fe-curva" d="M9.5 14 A29 29 0 0 1 50.5 14" fill="none"></path>
+      <text text-anchor="middle">
+        <textPath href="#fe-curva" startOffset="50%">{mes}</textPath>
+      </text>
+    </svg>
+
+    <div id="fe-fila">
+      <p class="fe-lado" id="fe-semana"><span>{diaSemana}</span></p>
+      <p id="fe-dia">{dia}</p>
+      <p class="fe-lado" id="fe-hora"><span>{hora}</span></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  #fecha-section {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    /* deja ver el marco largo que está detrás */
+    background: transparent;
+  }
+
+  /* ═══════ LIENZO ═══════ */
+  #fe-wrap {
+    width: min(100vw, 480px);
+    container-type: inline-size;
+    text-align: center;
+    font-style: italic;
+    font-weight: 700;
+    color: #3b2a22;
+  }
+
+  /* ── Mes en arco ── */
+  #fe-mes {
+    display: block;
+    width: 60cqw;
+    height: auto;
+    /* este aire es para el arco: al entrar baja desde acá */
+    margin: 6cqw auto 0;
+    overflow: visible;
+  }
+
+  #fe-mes text {
+    font-size: 4.9px;
+    fill: currentColor;
+  }
+
+  /* ── Día de la semana · número · hora ── */
+  #fe-fila {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8cqw;
+  }
+
+  #fe-fila p {
+    margin: 0;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .fe-lado {
+    position: relative;
+    width: 28cqw;
+    font-size: 4.5cqw;
+  }
+
+  #fe-fila .fe-lado {
+    line-height: 12.6cqw;
+  }
+
+  .fe-lado span {
+    display: block;
+  }
+
+  /* las líneas finas de arriba y abajo */
+  .fe-lado::before,
+  .fe-lado::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: max(1px, 0.3cqw);
+    background-image: linear-gradient(#5a4a42, #5a4a42);
+    transform: scaleX(var(--linea, 1));
+  }
+
+  .fe-lado::before {
+    top: 0;
+  }
+
+  .fe-lado::after {
+    bottom: 0;
+  }
+
+  /* se dibujan desde el número hacia los costados */
+  #fe-semana::before,
+  #fe-semana::after {
+    transform-origin: 100% 50%;
+  }
+
+  #fe-hora::before,
+  #fe-hora::after {
+    transform-origin: 0 50%;
+  }
+
+  #fe-dia {
+    width: 20cqw;
+    font-size: 14.5cqw;
+    color: #6f98b8;
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { DURACION, suave, vaiven, alAbrirInvitacion } from "../lib/animaciones";
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Todo junto: el mes baja, el número crece, las líneas se dibujan desde el
+  // centro y los costados se acomodan. Los textos entran enteros.
+  const tl = gsap.timeline({ paused: true });
+  tl.from("#fe-mes", { ...suave, y: -16 }, 0)
+    .from("#fe-dia", { ...suave, scale: 0.7 }, 0)
+    .fromTo(
+      ".fe-lado",
+      { "--linea": 0 },
+      { "--linea": 1, duration: DURACION, ease: "sine.inOut" },
+      0,
+    )
+    .from("#fe-semana span", { ...suave, x: 18 }, 0)
+    .from("#fe-hora span", { ...suave, x: -18 }, 0)
+    // en reposo el número late apenas
+    .add(() => {
+      gsap.to("#fe-dia", { ...vaiven, scale: 1.04, duration: 2.2 });
+    }, DURACION);
+
+  alAbrirInvitacion(() => {
+    ScrollTrigger.create({
+      trigger: "#fe-wrap",
+      start: "top 84%",
+      once: true,
+      onEnter: () => tl.play(),
+    });
+  });
+</script>

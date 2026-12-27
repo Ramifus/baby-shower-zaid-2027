@@ -1,0 +1,271 @@
+---
+// src/components/Foto.astro
+// Galería — tres fotos tipo polaroid en zigzag, con los dos conejitos
+// Va dentro de MarcoLargo, que pone los cuadros y el arco.
+//
+// ⚠ FOTOS PROVISORIAS: hay que reemplazarlas por las del cliente antes de
+// entregar. Sirve cualquier foto, vertical u horizontal: se recorta sola al
+// centro. Si una cara queda cortada, se corre con `centro` (por ejemplo
+// "50% 20%" muestra más de arriba).
+const fotos = [
+  { src: "/imagenes/galeria1.webp", alt: "Gorras de mamá y papá junto a la ecografía", centro: "50% 50%" },
+  { src: "/imagenes/galeria2.webp", alt: "Manos de los papás sosteniendo unos zapatitos tejidos", centro: "50% 50%" },
+  { src: "/imagenes/galeria3.webp", alt: "Ropita y zapatitos de bebé sobre el pasto", centro: "50% 50%" },
+];
+
+// Las hebras del lacito. Cada una se dibuja dos veces: la cinta y su brillo.
+const hebras = [
+  // los dos moños
+  "M192 32 C 150 -6, 58 -6, 60 30 C 62 60, 142 50, 192 32",
+  "M192 32 C 236 -6, 330 -6, 328 32 C 326 62, 244 52, 192 32",
+  // las puntas largas
+  "M189 35 C 150 78, 62 58, 20 96 C -4 119, 10 132, 5 146",
+  "M196 35 C 238 74, 328 72, 345 116 C 358 152, 308 178, 312 206 C 314 216, 324 222, 320 234",
+  // la punta corta
+  "M190 37 C 164 74, 116 86, 134 102 C 144 112, 120 118, 116 130",
+];
+---
+
+<section id="foto-section">
+  <div id="ft-wrap">
+    <div id="ft-escena">
+      {
+        fotos.map((foto, i) => (
+          <figure id={`ft-foto${i + 1}`} class="ft-polaroid">
+            <div class="ft-ventana">
+              <img
+                src={foto.src}
+                alt={foto.alt}
+                style={`object-position:${foto.centro}`}
+                fetchpriority="low"
+                decoding="async"
+              />
+            </div>
+          </figure>
+        ))
+      }
+
+      <!-- parado entre las dos primeras fotos -->
+      <img
+        id="ft-conejo-parado"
+        class="ft-conejo"
+        src="/imagenes/conejito3.webp"
+        width="260"
+        height="681"
+        fetchpriority="low"
+        alt=""
+      />
+
+      <!-- sentado abajo, debajo del lacito -->
+      <img
+        id="ft-conejo-sentado"
+        class="ft-conejo"
+        src="/imagenes/conejito2.webp"
+        width="680"
+        height="704"
+        fetchpriority="low"
+        alt=""
+      />
+
+      <svg id="ft-lazo" viewBox="0 0 375 240" aria-hidden="true">
+        {
+          hebras.map((d) => (
+            <>
+              <path class="ft-hebra" d={d} pathLength="100" stroke="#bdd6ee" stroke-width="7" />
+              <path class="ft-hebra" d={d} pathLength="100" stroke="#e3effb" stroke-width="2.6" />
+            </>
+          ))
+        }
+        <ellipse id="ft-nudo" cx="192" cy="33" rx="9" ry="8" fill="#abcaea"></ellipse>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<style>
+  #foto-section {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    /* recorta las fotos mientras entran desde los costados */
+    overflow: hidden;
+    /* deja ver el marco largo que está detrás */
+    background: transparent;
+  }
+
+  /* ═══════ LIENZO ═══════ */
+  #ft-wrap {
+    width: min(100vw, 480px);
+    container-type: inline-size;
+  }
+
+  /* Todo va ubicado a mano contra esta escena, como en el diseño */
+  #ft-escena {
+    position: relative;
+    height: 107cqw;
+    margin: 2cqw 0 12cqw;
+  }
+
+  /* ── Polaroids ── */
+  .ft-polaroid {
+    position: absolute;
+    width: 37.6cqw;
+    margin: 0;
+    padding: 2cqw 1.7cqw 9.5cqw;
+    background-image: linear-gradient(#fdfdfd, #fdfdfd);
+    /* la línea fina de la izquierda y de abajo, y una sombra apenas */
+    box-shadow:
+      -0.3cqw 0.3cqw 0 #8f959c,
+      0 1cqw 3cqw rgba(110, 135, 160, 0.14);
+  }
+
+  .ft-ventana {
+    overflow: hidden;
+    aspect-ratio: 405 / 386;
+  }
+
+  .ft-ventana img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  #ft-foto1 {
+    top: 0;
+    left: 16.4cqw;
+    z-index: 1;
+  }
+
+  #ft-foto2 {
+    top: 26.5cqw;
+    left: 51.5cqw;
+    z-index: 2;
+  }
+
+  #ft-foto3 {
+    top: 62.7cqw;
+    left: 23.4cqw;
+    width: 36.8cqw;
+    z-index: 3;
+  }
+
+  /* ── Conejitos ── */
+  .ft-conejo {
+    position: absolute;
+    height: auto;
+    transform-origin: 50% 100%;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+
+  #ft-conejo-parado {
+    top: 28cqw;
+    left: 38.1cqw;
+    width: 12.7cqw;
+    z-index: 4;
+  }
+
+  #ft-conejo-sentado {
+    top: 77.1cqw;
+    left: 59.2cqw;
+    width: 28.3cqw;
+    z-index: 5;
+  }
+
+  /* ── Lacito ── */
+  #ft-lazo {
+    position: absolute;
+    top: 67.7cqw;
+    left: 57.6cqw;
+    width: 31.7cqw;
+    height: auto;
+    overflow: visible;
+    transform-origin: 51% 14%;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .ft-hebra {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { DURACION, suave, vaiven, alAbrirInvitacion } from "../lib/animaciones";
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Cada foto se apoya como dejada a mano: llega de su costado, apenas
+  // girada, y la imagen se aquieta adentro del marquito. El corrimiento es
+  // corto a propósito: así no pisa el borde del arco mientras entra.
+  const apoyar = (tl: gsap.core.Timeline, id: string, x: number, giro: number) => {
+    tl.from(id, { ...suave, x, y: 52, rotation: giro }, 0).from(
+      `${id} img`,
+      { scale: 1.18, duration: DURACION * 1.2, ease: "sine.out" },
+      0,
+    );
+  };
+
+  // ── Arriba: las dos primeras fotos y el conejito parado ──
+  const arriba = gsap.timeline({ paused: true });
+  apoyar(arriba, "#ft-foto1", -22, -6);
+  apoyar(arriba, "#ft-foto2", 4, 5);
+  arriba
+    .from("#ft-conejo-parado", { ...suave, y: 48, scale: 0.88 }, 0)
+    .add(() => {
+      gsap.to("#ft-conejo-parado", { ...vaiven, rotation: 1.6, duration: 2.6 });
+    }, DURACION);
+
+  // ── Abajo: la tercera foto, el lacito que se dibuja y el otro conejito ──
+  const abajo = gsap.timeline({ paused: true });
+  apoyar(abajo, "#ft-foto3", -34, -6);
+  abajo
+    .from("#ft-conejo-sentado", { ...suave, y: 48, scale: 0.88 }, 0)
+    .fromTo(
+      ".ft-hebra",
+      { strokeDasharray: "100 100", strokeDashoffset: 100 },
+      { strokeDashoffset: 0, duration: DURACION, ease: "sine.out" },
+      0,
+    )
+    .from("#ft-lazo", { opacity: 0, duration: DURACION * 0.6, ease: "sine.out" }, 0)
+    // el nudo aparece cuando las hebras ya se abrieron, no antes
+    .from(
+      "#ft-nudo",
+      {
+        opacity: 0,
+        scale: 0.3,
+        transformOrigin: "50% 50%",
+        duration: DURACION * 0.5,
+        ease: "sine.out",
+      },
+      DURACION * 0.25,
+    )
+    .add(() => {
+      gsap.to("#ft-conejo-sentado", { ...vaiven, rotation: 1.1, duration: 2.8 });
+      gsap.to("#ft-lazo", { ...vaiven, rotation: 1.6, duration: 3.2 });
+    }, DURACION);
+
+  // Cada grupo entra todo junto, cuando se lo ve
+  alAbrirInvitacion(() => {
+    ScrollTrigger.create({
+      trigger: "#ft-escena",
+      start: "top 78%",
+      once: true,
+      onEnter: () => arriba.play(),
+    });
+    ScrollTrigger.create({
+      trigger: "#ft-foto3",
+      start: "top 85%",
+      once: true,
+      onEnter: () => abajo.play(),
+    });
+  });
+</script>

@@ -1,0 +1,276 @@
+---
+// src/components/LluviaSobres.astro
+// Regalos: el marco con el conejito es una sola imagen (marcoconejo) y encima
+// van el título, el regalo y los botones de cada mesa.
+// Las mesas se cambian en lib/evento.ts.
+import Destello from "./Destello.astro";
+import { mesas } from "../lib/evento";
+
+const titulo = { arriba: "MESA", abajo: "de regalo" };
+---
+
+<section id="sobres-section">
+  <div id="ls-wrap">
+    <Destello class="ls-destello ls-destello-izq" color="#7b9bb4" />
+    <Destello class="ls-destello ls-destello-der" color="#7b9bb4" />
+
+    <div id="ls-marco">
+      <img
+        id="ls-fondo"
+        src="/imagenes/marcoconejo.webp"
+        width="800"
+        height="958"
+        fetchpriority="low"
+        alt="Conejito con una canasta de flores"
+      />
+
+      <div id="ls-contenido">
+        <h2 id="ls-titulo">
+          <span id="ls-arriba" class="font-gilda">{titulo.arriba}</span>
+          <span id="ls-abajo" class="trazo font-amoresa">{titulo.abajo}</span>
+        </h2>
+
+        <img
+          id="ls-regalo"
+          src="/imagenes/regalo.webp"
+          width="240"
+          height="285"
+          fetchpriority="low"
+          alt=""
+        />
+
+        <div id="ls-mesas" class="font-merriweather">
+          {
+            mesas.map(({ tienda, link }) => (
+              <div class="ls-mesa">
+                <p class="ls-tienda">{tienda}</p>
+                <a
+                  class="ls-boton"
+                  href={link || undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Ir a la mesa de ${tienda}`}
+                >
+                  <span>IR A MESA</span>
+                  <svg class="ls-flecha" viewBox="0 0 24 28" aria-hidden="true">
+                    <path
+                      fill="#6f7a3c"
+                      d="M1 1 22.5 11.2 13.9 14 20.6 23.6 16.4 26.6 9.7 17 4.4 23.6Z"
+                    />
+                  </svg>
+                </a>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #sobres-section {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    /* deja ver el marco largo que está detrás */
+    background: transparent;
+  }
+
+  /* ═══════ LIENZO ═══════ */
+  #ls-wrap {
+    position: relative;
+    width: min(100vw, 480px);
+    container-type: inline-size;
+    text-align: center;
+  }
+
+  /* ── Marco con el conejito ── */
+  #ls-marco {
+    position: relative;
+    width: 78cqw;
+    /* el conejito sobresale a la izquierda: corrido así, el moño queda justo
+       en el medio de la pantalla */
+    margin: 0 0 14cqw 9.3cqw;
+  }
+
+  #ls-marco img {
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+
+  #ls-fondo {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  #ls-contenido {
+    position: absolute;
+    inset: 0;
+    /* centra todo sobre el moño y no sobre la imagen */
+    padding: 12.2cqw 0 0 3.4cqw;
+  }
+
+  #ls-contenido p,
+  #ls-contenido h2 {
+    margin: 0;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  /* ── Título ── */
+  #ls-titulo {
+    display: flow-root;
+  }
+
+  #ls-arriba {
+    display: block;
+    font-size: 8.4cqw;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: #7f8352;
+  }
+
+  #ls-abajo {
+    display: block;
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+    left: 3.6cqw;
+    font-size: 6.4cqw;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* ── Regalo ── */
+  #ls-regalo {
+    display: block;
+    width: 14.4cqw;
+    height: auto;
+    margin: 0.4cqw auto 0;
+    transform-origin: 50% 100%;
+  }
+
+  /* ── Mesas ── */
+  #ls-mesas {
+    display: flex;
+    justify-content: center;
+    gap: 3.8cqw;
+    margin-top: 3.4cqw;
+    /* un poco a la derecha, para no pisar al conejito */
+    padding-left: 3.8cqw;
+  }
+
+  .ls-mesa {
+    width: 22cqw;
+  }
+
+  .ls-tienda {
+    font-size: 3.7cqw;
+    color: #5f86a8;
+  }
+
+  .ls-boton {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 8cqw;
+    margin-top: 2.3cqw;
+    border-radius: 2.6cqw;
+    color: #ffffff;
+    font-size: 3.5cqw;
+    line-height: 1;
+    white-space: nowrap;
+    /* como imagen: el modo oscuro forzado oscurece colores y no imágenes */
+    background-image: linear-gradient(#80a5cb, #7299c3);
+    box-shadow: 0 0.6cqw 1.8cqw rgba(80, 115, 155, 0.26);
+    transition: transform 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ls-boton span {
+    text-decoration: underline;
+    text-decoration-thickness: max(1px, 0.2cqw);
+    text-underline-offset: 0.7cqw;
+  }
+
+  .ls-boton:active {
+    transform: scale(0.96);
+  }
+
+  .ls-flecha {
+    position: absolute;
+    right: -1.2cqw;
+    bottom: -2.2cqw;
+    width: 3.7cqw;
+    height: auto;
+    overflow: visible;
+    transform-origin: 0 0;
+  }
+
+  /* ── Destellos ── */
+  .ls-destello {
+    position: absolute;
+    top: 1.5cqw;
+    width: 9.2cqw;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .ls-destello-izq {
+    left: 10.3cqw;
+  }
+
+  .ls-destello-der {
+    left: 80cqw;
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import {
+    DURACION,
+    suave,
+    vaiven,
+    alAbrirInvitacion,
+    escribir,
+  } from "../lib/animaciones";
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Todo junto; en reposo titilan los destellos, el regalo se mece y las
+  // flechitas hacen como que tocan el botón
+  const tl = gsap.timeline({ paused: true });
+  escribir(tl, "#ls-abajo");
+  tl.from("#ls-marco", { ...suave, y: 44 }, 0)
+    .from("#ls-arriba", { ...suave, y: 16 }, 0)
+    .from("#ls-regalo", { ...suave, y: -22, scale: 0.75 }, 0)
+    .from(".ls-mesa", { ...suave, y: 22 }, 0)
+    .from(".ls-destello", { ...suave, scale: 0.2, rotation: -60 }, 0)
+    .add(() => {
+      gsap.utils.toArray<SVGElement>(".ls-destello").forEach((d, i) => {
+        gsap.to(d, { ...vaiven, opacity: 0.35, duration: 1.5 + i * 0.4 });
+      });
+      gsap.fromTo(
+        "#ls-regalo",
+        { rotation: 0 },
+        { ...vaiven, rotation: 3, duration: 1.6 },
+      );
+      gsap.to(".ls-flecha", { ...vaiven, x: -3, y: -3, duration: 0.8 });
+    }, DURACION);
+
+  alAbrirInvitacion(() => {
+    ScrollTrigger.create({
+      trigger: "#ls-wrap",
+      start: "top 78%",
+      once: true,
+      onEnter: () => tl.play(),
+    });
+  });
+</script>

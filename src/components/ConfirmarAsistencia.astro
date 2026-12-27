@@ -1,0 +1,249 @@
+---
+// src/components/ConfirmarAsistencia.astro
+// Confirmar asistencia por WhatsApp: el botón abre el chat con el mensaje ya
+// escrito. El número y el mensaje se cambian en lib/evento.ts.
+import { confirmacion } from "../lib/evento";
+
+const link = `https://wa.me/${confirmacion.whatsapp}?text=${encodeURIComponent(confirmacion.mensaje)}`;
+---
+
+<section id="confirmar-section">
+  <div id="ca-wrap">
+    <img
+      id="ca-conejo"
+      src="/imagenes/conejito3.webp"
+      width="260"
+      height="681"
+      fetchpriority="low"
+      alt=""
+    />
+
+    <div id="ca-columna">
+      <h2 id="ca-titulo">
+        <span id="ca-confirmar" class="font-gilda">CONFIRMAR</span>
+        <span id="ca-asistencia" class="trazo font-amoresa">Asistencia:</span>
+      </h2>
+
+      <!-- el globito también abre el chat: mucha gente lo toca a él -->
+      <a
+        id="ca-globo"
+        href={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 71 70">
+          <path
+            fill="#80a5cb"
+            d="M35.5 0A35 35 0 0 1 35.5 70C29.3 70 23.6 68.5 18.5 65.5L1 68.5 4.6 51A35 35 0 0 1 35.5 0Z"
+          ></path>
+          <path
+            fill="#ffffff"
+            transform="translate(12.5 11) scale(1.92)"
+            d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"
+          ></path>
+        </svg>
+      </a>
+
+      <p id="ca-texto" class="font-merriweather">
+        Nos encantará saber que<br />nos acompañarás, permítenos<br />preparar
+        los detalles<br />confirmando tu asistencia.
+      </p>
+
+      <!-- GSAP mueve la caja y no el botón: así el botón conserva su propio
+           efecto al tocarlo -->
+      <div id="ca-accion">
+        <a
+          id="ca-boton"
+          class="font-gilda"
+          href={link}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>CONFIRMAR ASISTENCIA</span>
+          <svg id="ca-flecha" viewBox="0 0 24 28" aria-hidden="true">
+            <path
+              fill="#6b4220"
+              d="M1 1 22.5 11.2 13.9 14 20.6 23.6 16.4 26.6 9.7 17 4.4 23.6Z"
+            ></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #confirmar-section {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    /* deja ver el marco largo que está detrás */
+    background: transparent;
+  }
+
+  /* ═══════ LIENZO ═══════ */
+  #ca-wrap {
+    position: relative;
+    width: min(100vw, 480px);
+    container-type: inline-size;
+  }
+
+  /* ── Conejito ── */
+  #ca-conejo {
+    position: absolute;
+    left: 8.9cqw;
+    top: 11cqw;
+    width: 22.4cqw;
+    height: auto;
+    transform-origin: 50% 100%;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+
+  #ca-columna {
+    display: flow-root;
+    width: 57.4cqw;
+    margin: 1cqw 0 16cqw 31.6cqw;
+    text-align: center;
+  }
+
+  /* ── Título ── (los dos renglones terminan a la misma altura, a la derecha) */
+  #ca-titulo {
+    display: flow-root;
+    margin: 0;
+    padding-right: 1.6cqw;
+    font-weight: 400;
+    line-height: 1;
+    text-align: right;
+  }
+
+  #ca-confirmar {
+    display: block;
+    font-size: 8.4cqw;
+    line-height: 1;
+    white-space: nowrap;
+    color: #7f8352;
+  }
+
+  #ca-asistencia {
+    display: block;
+    width: fit-content;
+    /* la A sube bastante: este aire la separa de CONFIRMAR */
+    margin-top: calc(2.4cqw - 0.6em);
+    margin-left: auto;
+    /* descuenta el aire que la cursiva lleva a los costados */
+    margin-right: -0.4em;
+    font-size: 8.35cqw;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* ── Globito de WhatsApp ── */
+  #ca-globo {
+    display: block;
+    width: 24cqw;
+    margin: 5.6cqw auto 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #ca-globo svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform-origin: 50% 60%;
+  }
+
+  /* ── Texto ── */
+  #ca-texto {
+    margin: 6cqw 0 0;
+    font-size: 3.8cqw;
+    line-height: 6.1cqw;
+    font-style: italic;
+    font-weight: 700;
+    color: #3b2a22;
+  }
+
+  /* ── Botón ── */
+  #ca-accion {
+    margin-top: 5cqw;
+  }
+
+  #ca-boton {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 11.8cqw;
+    border-radius: 2cqw;
+    color: #ffffff;
+    font-size: 4.2cqw;
+    line-height: 1;
+    white-space: nowrap;
+    /* como imagen: el modo oscuro forzado oscurece colores y no imágenes */
+    background-image: linear-gradient(#80a5cb, #7299c3);
+    box-shadow: 0 0.9cqw 2.6cqw rgba(80, 115, 155, 0.28);
+    transition: transform 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #ca-boton span {
+    text-decoration: underline;
+    text-decoration-thickness: max(1px, 0.22cqw);
+    text-underline-offset: 1cqw;
+  }
+
+  #ca-boton:active {
+    transform: scale(0.97);
+  }
+
+  #ca-flecha {
+    position: absolute;
+    right: 0.4cqw;
+    bottom: -2.4cqw;
+    width: 4.2cqw;
+    height: auto;
+    overflow: visible;
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import {
+    DURACION,
+    suave,
+    vaiven,
+    alAbrirInvitacion,
+    escribir,
+  } from "../lib/animaciones";
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Todo junto; en reposo el conejito se mece, el globito late y la flechita
+  // hace como que toca el botón
+  const tl = gsap.timeline({ paused: true });
+  escribir(tl, "#ca-asistencia");
+  tl.from("#ca-conejo", { ...suave, y: 44, scale: 0.9 }, 0)
+    .from("#ca-confirmar", { ...suave, y: 16 }, 0)
+    .from("#ca-globo svg", { ...suave, scale: 0.7 }, 0)
+    .from("#ca-texto", { ...suave, y: 20 }, 0)
+    .from("#ca-accion", { ...suave, y: 26 }, 0)
+    .add(() => {
+      gsap.to("#ca-conejo", { ...vaiven, rotation: 1.4, duration: 2.6 });
+      gsap.to("#ca-globo svg", { ...vaiven, scale: 1.06, duration: 1.1 });
+      gsap.to("#ca-flecha", { ...vaiven, x: -4, y: -4, duration: 0.8 });
+    }, DURACION);
+
+  alAbrirInvitacion(() => {
+    ScrollTrigger.create({
+      trigger: "#ca-wrap",
+      start: "top 78%",
+      once: true,
+      onEnter: () => tl.play(),
+    });
+  });
+</script>

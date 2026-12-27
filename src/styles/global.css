@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+/* ═══════ PALETA DE LA INVITACIÓN ═══════
+   Vive acá y solo acá: los componentes la usan con var(), así un cambio de
+   color se hace en un solo lugar y no queda ningún tono suelto. */
+:root {
+  --rosa-bebe: #f7c6ce;
+  --amarillo-pastel: #f7e3a1;
+  --blanco: #ffffff;
+  --verde-suave: #a9c08d;
+  --beige-nude: #c9a98a;
+  --fucsia-suave: #d9738f;
+
+  /* versiones oscurecidas, para texto que tiene que leerse bien */
+  --fucsia-texto: #c05a78;
+  --beige-texto: #96745a;
+  --verde-texto: #6f8a4e;
+}
+
+/* Fuente personalizada HalfTerm, servida desde el propio sitio */
+@font-face {
+  font-family: 'HalfTerm';
+  src: url('/fonts/HalfTerm.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-halfterm {
+  font-family: 'HalfTerm', cursive !important;
+}
+
+/* Nombres de los padres y títulos en script */
+.font-great-vibes {
+  font-family: 'Great Vibes', cursive !important;
+}
+
+/* Instrucción de la portada */
+.font-crimson {
+  font-family: 'Crimson Text', serif !important;
+}
+
+/* Fuente principal de la invitación: versalitas y textos */
+.font-cinzel {
+  font-family: 'Cinzel', serif !important;
+}
+
+/* ═══════ LETRAS DE LA PORTADA ═══════
+   Servidas desde el propio sitio: el nombre del bebé tiene que verse de una,
+   sin esperar a otro servidor. */
+
+/* "Se viene el" y el nombre del bebé */
+@font-face {
+  font-family: 'Amoresa';
+  src: url('/fonts/amoresa.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-amoresa {
+  font-family: 'Amoresa', 'Great Vibes', cursive !important;
+}
+
+/* BABY SHOWER */
+@font-face {
+  font-family: 'Gilda Display';
+  src: url('/fonts/gilda-display.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-gilda {
+  font-family: 'Gilda Display', 'Cinzel', serif !important;
+}
+
+/* La instrucción escrita sobre el sobre */
+@font-face {
+  font-family: 'Merriweather';
+  src: url('/fonts/merriweather-italic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Merriweather';
+  src: url('/fonts/merriweather-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-merriweather {
+  font-family: 'Merriweather', serif !important;
+}
+
+/* Nombres de los papás */
+@font-face {
+  font-family: 'Belleza';
+  src: url('/fonts/belleza.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-belleza {
+  font-family: 'Belleza', sans-serif !important;
+}
+
+/* ═══════ CURSIVAS QUE SE ESCRIBEN SOLAS ═══════
+   El aire de la caja es para los rulos: la máscara que las va descubriendo
+   recorta justo en el borde. El margen lo descuenta, así no ocupa lugar. */
+.trazo {
+  position: relative;
+  z-index: 2;
+  padding: 0.6em 0.4em;
+  margin-top: -0.6em;
+  margin-bottom: -0.6em;
+  color: #7f9cc1;
+}
+
+/* La pone lib/animaciones.ts mientras dura la entrada y después la saca.
+   --tapa va de 100% (todo tapado) a 0% (todo a la vista). */
+.trazo.escribiendo {
+  -webkit-mask: linear-gradient(90deg, #000 45%, transparent 54%) var(--tapa) 0 /
+    220% 100% no-repeat;
+  mask: linear-gradient(90deg, #000 45%, transparent 54%) var(--tapa) 0 / 220%
+    100% no-repeat;
+}

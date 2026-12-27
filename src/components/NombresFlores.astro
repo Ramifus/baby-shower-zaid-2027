@@ -1,0 +1,368 @@
+---
+// src/components/NombresFlores.astro
+// Bienvenida — "Un Pequeño Conejito está en camino"
+// Va dentro de MarcoLargo, que pone los cuadros y el arco. Es la primera
+// sección: por eso trae la cinta, que se ata justo en la punta del arco.
+// Todo en cqw (1cqw = 1% del ancho del lienzo), así se ve igual en celular,
+// laptop y PC.
+//
+// Orden: cinta · título · conejito · te invito a mi baby shower · nombre
+import Destello from "./Destello.astro";
+import { bebe } from "../lib/evento";
+---
+
+<section id="nombres-flores">
+  <div id="nf-marco">
+    <!-- ═══════ CINTA ═══════ (parte del marco: no se anima) -->
+    <img id="nf-cinta" src="/imagenes/cinta.webp" width="420" height="514" alt="" />
+
+    <!-- ═══════ TÍTULO ═══════ -->
+    <p id="nf-un" class="trazo font-amoresa">Un</p>
+    <p id="nf-titulo" class="trazo font-amoresa">Pequeño Conejito</p>
+    <p id="nf-camino" class="font-merriweather">ESTÁ EN CAMINO!</p>
+
+    <!-- ═══════ CONEJITO ═══════ -->
+    <img
+      id="nf-conejito"
+      src="/imagenes/conejito2.webp"
+      width="680"
+      height="704"
+      fetchpriority="low"
+      alt="Conejito de saco celeste comiendo una zanahoria entre flores"
+    />
+
+    <!-- ═══════ INVITACIÓN + NOMBRE ═══════ -->
+    <div id="nf-pie">
+      <p id="nf-invito" class="font-gilda">TE INVITO A MI</p>
+      <p id="nf-baby" class="font-gilda">BABY SHOWER</p>
+
+      <div id="nf-nombre-wrap">
+        <Destello class="nf-destello nf-destello-izq" color="#7b9bb4" />
+        <Destello class="nf-destello nf-destello-der" color="#7b9bb4" />
+        <p id="nf-nombre" class="trazo font-amoresa">{bebe}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🎵 BOTÓN FLOTANTE DE MÚSICA -->
+  <div
+    class="fixed bottom-6 right-6 z-[9999]"
+    id="boton-musica-flotante"
+    style="opacity: 0;"
+  >
+    <button
+      id="toggle-musica-global"
+      class="group relative w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95"
+      style="background: #789db8; border: 1px solid rgba(255,255,255,0.85);"
+      aria-label="Controlar música"
+    >
+      <!-- ICONO PAUSE - inicia oculto -->
+      <svg
+        id="icono-pause-global"
+        class="w-6 h-6 hidden relative z-10"
+        style="color: #ffffff;"
+        fill="currentColor"
+        viewBox="0 0 20 20"
+      >
+        <path
+          d="M5.5 3.5A1.5 1.5 0 017 2h1a1.5 1.5 0 011.5 1.5v13A1.5 1.5 0 018 18H7a1.5 1.5 0 01-1.5-1.5v-13zm7 0A1.5 1.5 0 0114 2h1a1.5 1.5 0 011.5 1.5v13a1.5 1.5 0 01-1.5 1.5h-1a1.5 1.5 0 01-1.5-1.5v-13z"
+        ></path>
+      </svg>
+
+      <!-- ICONO PLAY - inicia visible -->
+      <svg
+        id="icono-play-global"
+        class="w-6 h-6 relative z-10"
+        style="color: #ffffff;"
+        fill="currentColor"
+        viewBox="0 0 20 20"
+      >
+        <path
+          d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"
+        ></path>
+      </svg>
+
+      <!-- Onda de sonido - inicia oculta -->
+      <div
+        class="absolute -inset-2 rounded-full hidden"
+        style="border: 2px solid rgba(120,157,184,0.6);"
+        id="onda-sonido"
+      >
+      </div>
+    </button>
+  </div>
+</section>
+
+<style>
+  #nombres-flores {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    /* deja ver el marco largo que está detrás */
+    background: transparent;
+  }
+
+  /* ═══════ LIENZO (mismo ancho que la portada) ═══════ */
+  #nf-marco {
+    position: relative;
+    width: min(100vw, 480px);
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* La altura la define el contenido. Sin padding en cqw acá: en el propio
+       contenedor se mediría contra la pantalla y en PC quedaría enorme. */
+  }
+
+  #nf-marco img {
+    display: block;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+
+  #nf-marco p {
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* ── Cinta ── */
+  #nf-cinta {
+    position: absolute;
+    top: 0;
+    /* el nudo no está justo al medio de la imagen: se corre para que caiga
+       sobre la punta del arco */
+    left: 34.65cqw;
+    width: 29.6cqw;
+    z-index: 3;
+  }
+
+  /* ── Letras cursivas ── (la clase "trazo" está en global.css) */
+  #nf-un {
+    font-size: 8.2cqw;
+    /* el sitio de la cinta, menos el aire de la caja */
+    margin-top: calc(40.2cqw - 0.6em);
+  }
+
+  #nf-titulo {
+    font-size: 9.05cqw;
+    /* 7.8cqw de separación, menos el aire de la caja */
+    margin-top: calc(7.8cqw - 0.6em);
+  }
+
+  #nf-camino {
+    margin-top: 5.7cqw;
+    font-size: 4.13cqw;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: #5f4a2c;
+  }
+
+  /* ── Conejito ── */
+  #nf-conejito {
+    margin-top: 4.7cqw;
+    width: 58.2cqw;
+    transform-origin: 50% 100%;
+  }
+
+  /* ── Invitación ── */
+  #nf-pie {
+    width: 100%;
+    margin-top: 4.9cqw;
+    /* aire hasta la sección que sigue */
+    padding-bottom: 14cqw;
+  }
+
+  #nf-invito,
+  #nf-baby {
+    color: #7f8352;
+  }
+
+  #nf-invito {
+    font-size: 4.9cqw;
+    letter-spacing: -0.03em;
+  }
+
+  #nf-baby {
+    margin-top: 2.8cqw;
+    font-size: 9.1cqw;
+    letter-spacing: -0.04em;
+  }
+
+  /* ── Nombre del bebé ── */
+  #nf-nombre-wrap {
+    position: relative;
+    /* encierra el margen negativo de la cursiva: los destellos se miden
+       desde el renglón del nombre */
+    display: flow-root;
+    margin-top: 9.5cqw;
+  }
+
+  #nf-nombre {
+    font-size: 15.34cqw;
+  }
+
+  .nf-destello {
+    position: absolute;
+    top: -2.9cqw;
+    width: 9.2cqw;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .nf-destello-izq {
+    left: 10.5cqw;
+  }
+
+  .nf-destello-der {
+    left: 81.2cqw;
+  }
+
+  /* ── Botón de música ── */
+  #onda-sonido {
+    animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes ping-slow {
+    0% {
+      transform: scale(1);
+      opacity: 0.5;
+    }
+    75%,
+    100% {
+      transform: scale(1.3);
+      opacity: 0;
+    }
+  }
+
+  @keyframes pulse-subtle {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.05);
+    }
+  }
+
+  #boton-musica-flotante button {
+    animation: pulse-subtle 3s ease-in-out infinite;
+  }
+
+  #boton-musica-flotante button:hover {
+    animation: none;
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import {
+    DURACION,
+    suave,
+    vaiven,
+    alAbrirInvitacion,
+    escribir,
+  } from "../lib/animaciones";
+  gsap.registerPlugin(ScrollTrigger);
+
+  // ── Entrada animada ───────────────────────────────────────
+  // El mismo ritmo de la portada: todo arranca junto y se acomoda despacio.
+  // El marco (cuadros, arco y cinta) no se toca: queda siempre quieto.
+  // La velocidad se cambia en lib/animaciones.ts, para todas las secciones.
+
+  // Las dos quedan armadas y en pausa, con todo ya escondido detrás de la
+  // portada: la de arriba corre al abrir el sobre; la del pie, cuando se ve
+  // (en celular es enseguida, en PC hay que bajar un poco).
+  const arriba = gsap.timeline({ paused: true });
+  escribir(arriba, "#nf-un");
+  escribir(arriba, "#nf-titulo");
+  arriba
+    .from("#nf-camino", { ...suave, y: 16 }, 0)
+    // el conejito se asoma desde abajo y se acomoda en el pasto
+    .from("#nf-conejito", { ...suave, y: 70, scale: 0.88 }, 0)
+    .fromTo(
+      "#nf-conejito",
+      { rotation: -5 },
+      { rotation: 0, duration: DURACION, ease: "back.out(1.6)" },
+      0,
+    )
+    // en reposo se mece apenas
+    .add(() => {
+      gsap.to("#nf-conejito", { ...vaiven, rotation: 1.1, duration: 2.8 });
+    });
+
+  const pie = gsap.timeline({ paused: true });
+  escribir(pie, "#nf-nombre");
+  pie
+    .from(["#nf-invito", "#nf-baby"], { ...suave, y: 18 }, 0)
+    .from(".nf-destello", { ...suave, scale: 0.2, rotation: -60 }, 0)
+    .add(() => {
+      gsap.utils.toArray<SVGElement>(".nf-destello").forEach((d, i) => {
+        gsap.to(d, { ...vaiven, opacity: 0.35, duration: 1.5 + i * 0.4 });
+      });
+    });
+
+  alAbrirInvitacion(() => {
+    arriba.play();
+    ScrollTrigger.create({
+      trigger: "#nf-pie",
+      start: "top 88%",
+      once: true,
+      onEnter: () => pie.play(),
+    });
+    ScrollTrigger.refresh();
+  });
+
+  // ── Botón flotante de música ──────────────────────────────
+  const botonToggle = document.getElementById("toggle-musica-global");
+  const iconoPlay = document.getElementById("icono-play-global");
+  const iconoPause = document.getElementById("icono-pause-global");
+  const ondaSonido = document.getElementById("onda-sonido");
+  const botonFlotante = document.getElementById("boton-musica-flotante");
+
+  if (botonFlotante) botonFlotante.style.opacity = "1";
+
+  // Sincronizar estado visual al cargar (por si la música ya venía corriendo desde Portada)
+  function sincronizarEstadoInicial() {
+    const estadoActual = (window as any).estaReproduciendoGlobal;
+    if (estadoActual) {
+      iconoPlay?.classList.add("hidden");
+      iconoPause?.classList.remove("hidden");
+      ondaSonido?.classList.remove("hidden");
+    }
+  }
+
+  sincronizarEstadoInicial();
+
+  // Portada dispara este evento cuando el invitado toca el sobre
+  window.addEventListener("musica-iniciada", () => {
+    iconoPlay?.classList.add("hidden");
+    iconoPause?.classList.remove("hidden");
+    ondaSonido?.classList.remove("hidden");
+  });
+
+  botonToggle?.addEventListener("click", () => {
+    const audioActual = (window as any).audioGlobal;
+    const estadoActual = (window as any).estaReproduciendoGlobal;
+
+    if (estadoActual && audioActual) {
+      audioActual.pause();
+      (window as any).estaReproduciendoGlobal = false;
+      iconoPause?.classList.add("hidden");
+      iconoPlay?.classList.remove("hidden");
+      ondaSonido?.classList.add("hidden");
+    } else if (audioActual) {
+      audioActual.play().catch(() => {});
+      (window as any).estaReproduciendoGlobal = true;
+      iconoPlay?.classList.add("hidden");
+      iconoPause?.classList.remove("hidden");
+      ondaSonido?.classList.remove("hidden");
+    }
+  });
+</script>

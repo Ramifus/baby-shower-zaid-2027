@@ -1,0 +1,289 @@
+---
+// src/components/NombresPadres.astro
+// "Mis papitos": los nombres, la foto en su arco y el conejito que pasa
+// corriendo. Va dentro de MarcoLargo, que pone los cuadros y el arco grande.
+import Destello from "./Destello.astro";
+import { mama, papa } from "../lib/evento";
+
+// ⚠ FOTO PROVISORIA: hay que reemplazarla por la del cliente antes de
+// entregar. Se recorta sola; si una cara queda cortada, se corre con `centro`
+// (por ejemplo "50% 20%" muestra más de arriba).
+const foto = { src: "/imagenes/papitos.webp", centro: "50% 50%" };
+
+// Cada renglón corta a mano, por sentido. El más largo ocupa casi todo el
+// ancho del marco: si se agranda la letra, hay que volver a repartirlos.
+const mensaje = [
+  [
+    "Nuestro mayor regalo está por llegar.",
+    "Un hermoso niño viene a llenar",
+    "nuestras vidas de amor,",
+    "esperanza y felicidad.",
+  ],
+  [
+    "Acompáñanos a celebrar la dulce",
+    "espera de nuestro pequeño.",
+    "Tu compañía hará este día",
+    "aún más especial.",
+  ],
+];
+---
+
+<section id="padres-section">
+  <div id="np-wrap">
+    <!-- ═══════ TÍTULO ═══════ -->
+    <div id="np-titulo">
+      <Destello class="np-destello np-destello-izq" color="#7f8352" />
+      <Destello class="np-destello np-destello-der" color="#7f8352" />
+      <h2 id="np-titulo-texto" class="trazo font-amoresa">Mis papitos</h2>
+    </div>
+
+    <!-- ═══════ NOMBRES ═══════ -->
+    <div id="np-nombres" class="font-belleza">
+      <p id="np-mama" class="np-nombre">{mama}</p>
+      <p id="np-nexo" class="np-nombre">&amp;</p>
+      <p id="np-papa" class="np-nombre">{papa}</p>
+    </div>
+
+    <!-- ═══════ FOTO + CONEJITO ═══════ -->
+    <div id="np-escena">
+      <figure id="np-foto">
+        <img
+          src={foto.src}
+          alt={`${mama} & ${papa}`}
+          style={`object-position:${foto.centro}`}
+          fetchpriority="low"
+        />
+      </figure>
+
+      <div id="np-pista">
+        <img
+          id="np-conejo"
+          src="/imagenes/conejo4.webp"
+          width="360"
+          height="421"
+          fetchpriority="low"
+          alt=""
+        />
+      </div>
+    </div>
+
+    <!-- ═══════ MENSAJE ═══════ -->
+    <div id="np-mensaje" class="font-merriweather">
+      {
+        mensaje.map((parrafo) => (
+          <p>
+            {parrafo.map((renglon, i) => (
+              <Fragment>
+                {i > 0 && <br />}
+                {renglon}
+              </Fragment>
+            ))}
+          </p>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  #padres-section {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    /* deja ver el marco largo que está detrás */
+    background: transparent;
+  }
+
+  /* ═══════ LIENZO ═══════ */
+  #np-wrap {
+    width: min(100vw, 480px);
+    container-type: inline-size;
+    text-align: center;
+  }
+
+  #np-wrap p,
+  #np-wrap h2 {
+    line-height: 1;
+    font-weight: 400;
+  }
+
+  /* ── Título ── */
+  #np-titulo {
+    position: relative;
+    /* encierra el margen negativo de la cursiva: los destellos se miden
+       desde el renglón del título */
+    display: flow-root;
+    margin-top: 3cqw;
+  }
+
+  #np-titulo-texto {
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 8.35cqw;
+    white-space: nowrap;
+  }
+
+  .np-destello {
+    position: absolute;
+    top: 0.6cqw;
+    width: 9.2cqw;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .np-destello-izq {
+    left: 13.3cqw;
+  }
+
+  .np-destello-der {
+    left: 79.7cqw;
+  }
+
+  /* ── Nombres ── */
+  #np-nombres {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3.75cqw;
+    margin-top: 8.8cqw;
+  }
+
+  /* un nombre largo baja de renglón: achicarlo lo volvería ilegible */
+  #np-wrap .np-nombre {
+    max-width: 76cqw;
+    font-size: 6.7cqw;
+    line-height: 1.05;
+    text-wrap: balance;
+    color: #5b2f22;
+  }
+
+  /* ── Foto en su arco ── */
+  #np-escena {
+    position: relative;
+    width: 63.6cqw;
+    margin: 8.4cqw auto 0;
+  }
+
+  #np-foto {
+    margin: 0;
+    height: 78cqw;
+    overflow: hidden;
+    border: 0.45cqw solid #7b9bb4;
+    border-radius: 31.8cqw 31.8cqw 0 0;
+    background-image: linear-gradient(#cfcccb, #cfcccb);
+  }
+
+  #np-foto img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* ── Conejito ──
+     La pista empieza justo en el borde del marco y recorta lo que queda
+     afuera: el conejito sale de atrás de la línea, sin taparla. */
+  #np-pista {
+    position: absolute;
+    left: -9.8cqw;
+    bottom: -4.8cqw;
+    width: 40cqw;
+    height: 30cqw;
+    overflow: hidden;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  #np-conejo {
+    position: absolute;
+    left: 1.2cqw;
+    bottom: 1cqw;
+    width: 18cqw;
+    height: auto;
+    transform-origin: 50% 100%;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* ── Mensaje ── */
+  #np-mensaje {
+    margin-top: 6cqw;
+    margin-bottom: 7cqw;
+    font-size: 4.2cqw;
+    color: #3b2a22;
+  }
+
+  #np-wrap #np-mensaje p {
+    line-height: 7.2cqw;
+  }
+
+  #np-mensaje p + p {
+    margin-top: 5.8cqw;
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import {
+    DURACION,
+    suave,
+    vaiven,
+    alAbrirInvitacion,
+    escribir,
+  } from "../lib/animaciones";
+  gsap.registerPlugin(ScrollTrigger);
+
+  // ── Título y nombres ──
+  const arriba = gsap.timeline({ paused: true });
+  escribir(arriba, "#np-titulo-texto");
+  arriba
+    .from(".np-nombre", { ...suave, y: 22 }, 0)
+    .from(".np-destello", { ...suave, scale: 0.2, rotation: -60 }, 0)
+    .add(() => {
+      gsap.utils.toArray<SVGElement>(".np-destello").forEach((d, i) => {
+        gsap.to(d, { ...vaiven, opacity: 0.35, duration: 1.5 + i * 0.4 });
+      });
+    }, DURACION);
+
+  // ── La foto sube y el conejito llega corriendo a saltitos ──
+  const abajo = gsap.timeline({ paused: true });
+  abajo
+    .from("#np-foto", { ...suave, y: 34 }, 0)
+    .from("#np-foto img", { scale: 1.16, duration: DURACION * 1.2, ease: "sine.out" }, 0)
+    // mira a la derecha: entra desde la izquierda, de atrás del marco
+    .from("#np-conejo", { opacity: 0, duration: DURACION * 0.5, ease: "sine.out" }, 0)
+    .from("#np-conejo", { xPercent: -115, duration: DURACION, ease: "sine.out" }, 0)
+    .to(
+      "#np-conejo",
+      {
+        keyframes: { y: [0, -14, 0, -10, 0, -5, 0] },
+        duration: DURACION,
+        ease: "none",
+      },
+      0,
+    )
+    .add(() => {
+      gsap.to("#np-conejo", { ...vaiven, y: -4, rotation: -2, duration: 1.1 });
+    }, DURACION);
+
+  // ── El mensaje ──
+  const pie = gsap.timeline({ paused: true });
+  pie.from("#np-mensaje p", { ...suave, y: 18 }, 0);
+
+  // Cada grupo entra todo junto, cuando se lo ve
+  alAbrirInvitacion(() => {
+    const alVer = (trigger: string, start: string, tl: gsap.core.Timeline) =>
+      ScrollTrigger.create({ trigger, start, once: true, onEnter: () => tl.play() });
+
+    alVer("#np-titulo", "top 82%", arriba);
+    alVer("#np-escena", "top 78%", abajo);
+    alVer("#np-mensaje", "top 90%", pie);
+  });
+</script>

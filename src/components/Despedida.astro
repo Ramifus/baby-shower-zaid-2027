@@ -1,0 +1,218 @@
+---
+// src/components/Despedida.astro
+// El cierre: guarda la fecha, te esperamos y los cubos.
+// La fecha sale de lib/evento.ts, la misma de Fecha.astro y del contador.
+import Destello from "./Destello.astro";
+import { fecha } from "../lib/evento";
+
+const dos = (n: number) => String(n).padStart(2, "0");
+---
+
+<section id="despedida-section">
+  <div id="dp-wrap">
+    <img
+      id="dp-conejo"
+      src="/imagenes/conejo.webp"
+      width="440"
+      height="913"
+      fetchpriority="low"
+      alt=""
+    />
+
+    <!-- ═══════ GUARDA LA FECHA ═══════ -->
+    <div id="dp-fecha">
+      <p id="dp-guarda" class="trazo font-amoresa">Guarda la fecha!</p>
+      <p id="dp-dia" class="dp-numero font-gilda">
+        <span>{dos(fecha.dia)}</span>
+        <svg id="dp-estrella" viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            stroke="#7b9bb4"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            d="M10 1V19M1 10H19M3.6 3.6 16.4 16.4M16.4 3.6 3.6 16.4"></path>
+        </svg>
+        <span>{dos(fecha.mes)}</span>
+      </p>
+      <p id="dp-anio" class="dp-numero font-gilda">{fecha.anio}</p>
+    </div>
+
+    <!-- ═══════ TE ESPERAMOS ═══════ -->
+    <div id="dp-cierre">
+      <Destello id="dp-destello" color="#7b9bb4" />
+      <p id="dp-esperamos" class="trazo font-amoresa">Te esperamos!</p>
+      <img
+        id="dp-cubos"
+        src="/imagenes/cubo.webp"
+        width="560"
+        height="293"
+        fetchpriority="low"
+        alt="Oh baby"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  #despedida-section {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    /* deja ver el marco largo que está detrás */
+    background: transparent;
+  }
+
+  /* ═══════ LIENZO ═══════ */
+  #dp-wrap {
+    position: relative;
+    width: min(100vw, 480px);
+    container-type: inline-size;
+  }
+
+  #dp-wrap p {
+    line-height: 1;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  #dp-wrap img {
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+
+  /* ── Conejito de la canasta ── */
+  #dp-conejo {
+    position: absolute;
+    left: 10.6cqw;
+    top: 1cqw;
+    width: 25.4cqw;
+    transform-origin: 50% 100%;
+  }
+
+  /* ── Fecha ── */
+  #dp-fecha {
+    display: flow-root;
+    width: 50cqw;
+    margin-left: 39.4cqw;
+    padding-top: 6cqw;
+    text-align: center;
+  }
+
+  #dp-guarda {
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 6.1cqw;
+    color: #7f8352;
+  }
+
+  .dp-numero {
+    font-size: 14.8cqw;
+    font-variant-numeric: lining-nums;
+    color: #6f98b8;
+  }
+
+  #dp-dia {
+    display: flex;
+    justify-content: center;
+    margin: 2.6cqw 0 0;
+  }
+
+  #dp-estrella {
+    align-self: flex-start;
+    width: 2.8cqw;
+    height: auto;
+    margin: 2.4cqw 0.6cqw 0;
+    overflow: visible;
+  }
+
+  #dp-anio {
+    margin: 0.4cqw 0 0;
+  }
+
+  /* ── Te esperamos ── */
+  #dp-cierre {
+    position: relative;
+    display: flow-root;
+    margin-top: 10cqw;
+    /* aire para que, al llegar al final, el botón de música no tape los
+       cubos */
+    margin-bottom: 12cqw;
+  }
+
+  #dp-esperamos {
+    width: fit-content;
+    /* descuenta el aire que la cursiva lleva a los costados */
+    margin-top: calc(3cqw - 0.6em);
+    margin-left: calc(24cqw - 0.4em);
+    font-size: 7.1cqw;
+  }
+
+  #dp-destello {
+    position: absolute;
+    left: 11cqw;
+    top: 1.4cqw;
+    width: 9.2cqw;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* pisa el borde del marco, como en la portada */
+  #dp-cubos {
+    position: absolute;
+    left: 68.6cqw;
+    bottom: 0;
+    width: 27.2cqw;
+    transform-origin: 50% 100%;
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import {
+    DURACION,
+    suave,
+    vaiven,
+    alAbrirInvitacion,
+    escribir,
+  } from "../lib/animaciones";
+  gsap.registerPlugin(ScrollTrigger);
+
+  // ── Guarda la fecha ──
+  const arriba = gsap.timeline({ paused: true });
+  escribir(arriba, "#dp-guarda");
+  arriba
+    .from("#dp-conejo", { ...suave, y: 44, scale: 0.9 }, 0)
+    .from("#dp-dia span, #dp-anio", { ...suave, y: 22 }, 0)
+    .from("#dp-estrella", { ...suave, scale: 0.2, rotation: -90 }, 0)
+    .add(() => {
+      gsap.to("#dp-conejo", { ...vaiven, rotation: 1.2, duration: 2.8 });
+      gsap.to("#dp-estrella", { ...vaiven, rotation: 45, duration: 2.4 });
+    }, DURACION);
+
+  // ── Te esperamos ──
+  const abajo = gsap.timeline({ paused: true });
+  escribir(abajo, "#dp-esperamos");
+  abajo
+    .from("#dp-cubos", { ...suave, y: -30, scale: 0.85 }, 0)
+    .from("#dp-destello", { ...suave, scale: 0.2, rotation: -60 }, 0)
+    .add(() => {
+      gsap.to("#dp-cubos", { ...vaiven, rotation: 1.2, duration: 2.2 });
+      gsap.to("#dp-destello", { ...vaiven, opacity: 0.35, duration: 1.6 });
+    }, DURACION);
+
+  alAbrirInvitacion(() => {
+    const alVer = (trigger: string, start: string, tl: gsap.core.Timeline) =>
+      ScrollTrigger.create({ trigger, start, once: true, onEnter: () => tl.play() });
+
+    alVer("#dp-wrap", "top 80%", arriba);
+    // es lo último de la página: tiene que alcanzar a dispararse al llegar
+    // al fondo
+    alVer("#dp-cierre", "top 95%", abajo);
+  });
+</script>

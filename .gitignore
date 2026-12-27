@@ -1,0 +1,33 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/
+
+# respaldo local de las imagenes sin comprimir: los originales ya viven
+# en el historial de git, no hace falta subirlos otra vez
+imagenes-originales/
+
+# copias duplicadas que quedaron de un proceso, no van al sitio
+public copy/
+src copy/
+public/src/
