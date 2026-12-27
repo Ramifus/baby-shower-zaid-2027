@@ -19,12 +19,12 @@ export const recepcion = {
   mapa: "https://maps.app.goo.gl/tu6eAvJp8EHJinXa9",
 };
 
-// Mesa de regalos. ⚠ Faltan los links: con link vacío el botón se ve, pero al
-// tocarlo no abre nada.
-export const mesas = [
-  { tienda: "LIVERPOOL", link: "" },
-  { tienda: "SEARS", link: "" },
-];
+// Mesa de regalos: la tienda para quien quiera llevar un regalo físico. El
+// nombre corta de renglón donde corta esta lista.
+export const tiendaRegalos = {
+  nombre: ["Accesorios para bebés", "y niños NL&CK"],
+  mapa: "https://maps.app.goo.gl/XZuh4k2tpsHhcoJk8",
+};
 
 // Regalo por QR. Los datos van tal cual los muestra el banco al escanearlo: si
 // cambia el QR (public/imagenes/qr-regalo.png), se cambian también acá.

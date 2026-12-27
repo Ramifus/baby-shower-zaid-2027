@@ -1,10 +1,10 @@
 ---
 // src/components/LluviaSobres.astro
 // Regalos: el marco con el conejito es una sola imagen (marcoconejo) y encima
-// van el título, el regalo y los botones de cada mesa.
-// Las mesas se cambian en lib/evento.ts.
+// van el título, el regalo y la tienda, con su botón al mapa.
+// La tienda se cambia en lib/evento.ts.
 import Destello from "./Destello.astro";
-import { mesas } from "../lib/evento";
+import { tiendaRegalos } from "../lib/evento";
 
 const titulo = { arriba: "MESA", abajo: "de regalo" };
 ---
@@ -39,29 +39,31 @@ const titulo = { arriba: "MESA", abajo: "de regalo" };
           alt=""
         />
 
-        <div id="ls-mesas" class="font-merriweather">
-          {
-            mesas.map(({ tienda, link }) => (
-              <div class="ls-mesa">
-                <p class="ls-tienda">{tienda}</p>
-                <a
-                  class="ls-boton"
-                  href={link || undefined}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Ir a la mesa de ${tienda}`}
-                >
-                  <span>IR A MESA</span>
-                  <svg class="ls-flecha" viewBox="0 0 24 28" aria-hidden="true">
-                    <path
-                      fill="#6f7a3c"
-                      d="M1 1 22.5 11.2 13.9 14 20.6 23.6 16.4 26.6 9.7 17 4.4 23.6Z"
-                    />
-                  </svg>
-                </a>
-              </div>
-            ))
-          }
+        <div id="ls-tienda" class="font-merriweather">
+          <p id="ls-nombre">
+            {
+              tiendaRegalos.nombre.map((renglon, i) => (
+                <Fragment>
+                  {i > 0 && <br />}
+                  {renglon}
+                </Fragment>
+              ))
+            }
+          </p>
+          <a
+            id="ls-boton"
+            href={tiendaRegalos.mapa}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>DIRECCIÓN DEL REGALO</span>
+            <svg id="ls-flecha" viewBox="0 0 24 28" aria-hidden="true">
+              <path
+                fill="#6f7a3c"
+                d="M1 1 22.5 11.2 13.9 14 20.6 23.6 16.4 26.6 9.7 17 4.4 23.6Z"
+              ></path>
+            </svg>
+          </a>
         </div>
       </div>
     </div>
@@ -155,35 +157,31 @@ const titulo = { arriba: "MESA", abajo: "de regalo" };
     transform-origin: 50% 100%;
   }
 
-  /* ── Mesas ── */
-  #ls-mesas {
-    display: flex;
-    justify-content: center;
-    gap: 3.8cqw;
-    margin-top: 3.4cqw;
+  /* ── Tienda ── */
+  #ls-tienda {
+    width: 41.5cqw;
+    margin: 1.4cqw auto 0;
     /* un poco a la derecha, para no pisar al conejito */
-    padding-left: 3.8cqw;
+    position: relative;
+    left: 2cqw;
   }
 
-  .ls-mesa {
-    width: 22cqw;
-  }
-
-  .ls-tienda {
+  #ls-contenido #ls-nombre {
     font-size: 3.7cqw;
+    line-height: 5.2cqw;
     color: #5f86a8;
   }
 
-  .ls-boton {
+  #ls-boton {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 8cqw;
-    margin-top: 2.3cqw;
+    height: 8.6cqw;
+    margin-top: 2cqw;
     border-radius: 2.6cqw;
     color: #ffffff;
-    font-size: 3.5cqw;
+    font-size: 3.05cqw;
     line-height: 1;
     white-space: nowrap;
     /* como imagen: el modo oscuro forzado oscurece colores y no imágenes */
@@ -193,17 +191,17 @@ const titulo = { arriba: "MESA", abajo: "de regalo" };
     -webkit-tap-highlight-color: transparent;
   }
 
-  .ls-boton span {
+  #ls-boton span {
     text-decoration: underline;
     text-decoration-thickness: max(1px, 0.2cqw);
     text-underline-offset: 0.7cqw;
   }
 
-  .ls-boton:active {
+  #ls-boton:active {
     transform: scale(0.96);
   }
 
-  .ls-flecha {
+  #ls-flecha {
     position: absolute;
     right: -1.2cqw;
     bottom: -2.2cqw;
@@ -244,14 +242,14 @@ const titulo = { arriba: "MESA", abajo: "de regalo" };
   } from "../lib/animaciones";
   gsap.registerPlugin(ScrollTrigger);
 
-  // Todo junto; en reposo titilan los destellos, el regalo se mece y las
-  // flechitas hacen como que tocan el botón
+  // Todo junto; en reposo titilan los destellos, el regalo se mece y la
+  // flechita hace como que toca el botón
   const tl = gsap.timeline({ paused: true });
   escribir(tl, "#ls-abajo");
   tl.from("#ls-marco", { ...suave, y: 44 }, 0)
     .from("#ls-arriba", { ...suave, y: 16 }, 0)
     .from("#ls-regalo", { ...suave, y: -22, scale: 0.75 }, 0)
-    .from(".ls-mesa", { ...suave, y: 22 }, 0)
+    .from("#ls-tienda", { ...suave, y: 22 }, 0)
     .from(".ls-destello", { ...suave, scale: 0.2, rotation: -60 }, 0)
     .add(() => {
       gsap.utils.toArray<SVGElement>(".ls-destello").forEach((d, i) => {
@@ -262,7 +260,7 @@ const titulo = { arriba: "MESA", abajo: "de regalo" };
         { rotation: 0 },
         { ...vaiven, rotation: 3, duration: 1.6 },
       );
-      gsap.to(".ls-flecha", { ...vaiven, x: -3, y: -3, duration: 0.8 });
+      gsap.to("#ls-flecha", { ...vaiven, x: -3, y: -3, duration: 0.8 });
     }, DURACION);
 
   alAbrirInvitacion(() => {
